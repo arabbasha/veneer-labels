@@ -132,7 +132,7 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
 .empty{padding:40px 0;border-top:1px solid var(--line);font-size:18px}
 #tform{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end;margin:20px 0 8px}#tform .btns{display:flex;gap:8px}#tform button{min-height:48px}
 #lform{display:grid;grid-template-columns:2fr 1fr 92px auto;gap:12px;align-items:end;margin:20px 0 8px}#lform button{min-height:48px}#gform{display:grid;grid-template-columns:minmax(0,320px) auto;justify-content:start;gap:12px;align-items:end;margin:20px 0 8px}#gform button{min-height:48px}#glist .item,#llist .item{grid-template-columns:minmax(0,1fr) auto}#glist .acts,#llist .acts{grid-column:auto}
-#sugs button{min-height:44px;font-weight:500}
+#tlist,#llist,#glist{margin-top:20px}
 @media(max-width:700px){.item{grid-template-columns:minmax(0,1fr) auto}.acts{grid-column:1/-1}#lform{grid-template-columns:1fr 92px}#lform>:first-child{grid-column:1/-1}#lform button{grid-column:1/-1;justify-self:start}#tform{grid-template-columns:1fr}#tform>:first-child,#tform .btns{grid-column:1/-1}}
 </style>
 <section id="v-products" class="page" hidden>
@@ -147,17 +147,16 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
  <div class="btns"><button class="go" id="tsave">Add type</button><button type="button" id="tcancel" hidden>Cancel</button></div></form>
  <p class="hint">The short code is filled in for you. It starts the product number, like WAL-0001.</p>
  <p class="msg" id="tmsg" role="status"></p>
- <div id="sugbox"><p class="lab">Quick add</p><div class="row" id="sugs" style="gap:8px;margin-bottom:24px"></div></div>
  <div id="tlist"></div>
  <h2 style="margin-top:56px">Lengths</h2>
  <form id="lform" autocomplete="off"><div><label for="lname">Name</label><input id="lname" maxlength="24" placeholder="Panel size"></div>
  <div><label for="lval">Measure (optional)</label><input id="lval" inputmode="decimal" placeholder="2.5"></div>
  <div><label for="lunit">Unit</label><select id="lunit"><option>m</option><option>cm</option></select></div><button class="go" id="lsave">Add length</button></form>
- <p class="msg" id="lmsg" role="status"></p><div id="lsugbox"><p class="lab">Quick add</p><div class="row" id="lsugs" style="gap:8px;margin-bottom:24px"></div></div><div id="llist"></div>
+ <p class="msg" id="lmsg" role="status"></p><div id="llist"></div>
  <h2 style="margin-top:56px">Grades</h2>
  <form id="gform" autocomplete="off"><div><label for="gname">New grade</label><input id="gname" maxlength="16" placeholder="A"></div><button class="go" id="gsave">Add grade</button></form>
  <p class="msg" id="gmsg" role="status"></p>
- <div id="gsugbox"><p class="lab">Quick add</p><div class="row" id="gsugs" style="gap:8px;margin-bottom:24px"></div></div><div id="glist"></div>
+ <div id="glist"></div>
 </section>
 </main>
 <style>
@@ -179,7 +178,7 @@ button,a,select,input{touch-action:manipulation;-webkit-tap-highlight-color:tran
  #show{display:grid;grid-template-columns:repeat(3,1fr)}#show button{padding:0 4px;min-height:50px}
  .item{padding:16px 0;gap:10px 12px}.item b{font-size:27px}.item small{font-size:18px}.item .q{font-size:27px}
  #plist .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.acts button{min-height:54px;padding:0 2px;line-height:1.1;font-size:19px}
- #tform button,#lform button,#gform button{min-height:54px}#sugs button,#lsugs button,#gsugs button{min-height:50px;min-width:64px}
+ #tform button,#lform button,#gform button{min-height:54px}
 }
 </style>
 <div id="sheet"></div>
@@ -325,17 +324,13 @@ const failed=e=>e?.code==='invalid_argument'?'You can look, but you can\'t chang
 /* drawing the lists */
 const fillTypes=()=>{const s=$('type'),v=s.value||want;s.innerHTML=types.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')||'<option value="">No types yet</option>';
  if(types.some(t=>t.id===v))s.value=v;$('notypes').hidden=!ready||!!types.length};
-const SIZES=['Panel size','Door size','Table size','Drawer size'];
 const ltext=l=>[l.name,+l.value>0?fmt(+l.value)+' '+(l.unit==='cm'?'cm':'m'):''].filter(Boolean).join(' '),mm=l=>Math.round(l.value*(l.unit==='cm'?10:1000));
 const fillLens=()=>{const s=$('len'),v=edit?editLen:wantLen,a=lens.map(ltext);if(edit?.length&&!a.includes(edit.length))a.push(edit.length);
  s.innerHTML='<option value="">No length</option>'+a.map(x=>`<option>${esc(x)}</option>`).join('');s.value=a.includes(v)?v:'';$('nolen').hidden=!ready||!!lens.length};
-const listLens=()=>{$('llist').innerHTML=lens.map(l=>`<div class="item"><b>${esc(ltext(l))}</b><div class="acts" data-id="${esc(l.id)}"><button data-a="del" class="del">Delete</button></div></div>`).join('')||`<div class="empty">${ready?'No lengths yet. Add one above.':'Loading your lengths…'}</div>`;
- const left=SIZES.filter(n=>!lens.some(l=>String(l.name||'').toLowerCase()===n.toLowerCase()));$('lsugbox').hidden=!ready||!left.length;$('lsugs').innerHTML=left.map(n=>`<button type="button">${n}</button>`).join('')};
-const GRADES=['AA','A','B','C'];
+const listLens=()=>{$('llist').innerHTML=lens.map(l=>`<div class="item"><b>${esc(ltext(l))}</b><div class="acts" data-id="${esc(l.id)}"><button data-a="del" class="del">Delete</button></div></div>`).join('')||`<div class="empty">${ready?'No lengths yet. Add one above.':'Loading your lengths…'}</div>`;};
 const fillGrades=()=>{const s=$('grade'),v=edit?editG:wantG,a=grades.map(g=>String(g.name));if(edit?.grade&&!a.includes(edit.grade))a.push(edit.grade);
  s.innerHTML='<option value="">No grade</option>'+a.map(x=>`<option>${esc(x)}</option>`).join('');s.value=a.includes(v)?v:'';$('nograde').hidden=!ready||!!grades.length};
-const listGrades=()=>{$('glist').innerHTML=grades.map(g=>`<div class="item"><b>${esc(gtext(String(g.name)))}</b><div class="acts" data-id="${esc(g.id)}"><button data-a="del" class="del">Delete</button></div></div>`).join('')||`<div class="empty">${ready?'No grades yet. Add one above.':'Loading your grades…'}</div>`;
- const left=GRADES.filter(n=>!grades.some(g=>String(g.name).toUpperCase()===n));$('gsugbox').hidden=!ready||!left.length;$('gsugs').innerHTML=left.map(n=>`<button type="button">${n}</button>`).join('')};
+const listGrades=()=>{$('glist').innerHTML=grades.map(g=>`<div class="item"><b>${esc(gtext(String(g.name)))}</b><div class="acts" data-id="${esc(g.id)}"><button data-a="del" class="del">Delete</button></div></div>`).join('')||`<div class="empty">${ready?'No grades yet. Add one above.':'Loading your grades…'}</div>`;};
 let want='';
 const when=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
 let view='stock';
@@ -347,9 +342,7 @@ const listProds=()=>{const q=digits($('q').value).toLowerCase(),n=prods.filter(p
  $('more').hidden=a.length<=shown};
 const listTypes=()=>{$('tlist').innerHTML=types.map(t=>{const mine=prods.filter(p=>p.typeId===t.id&&!p.sold),sum={};mine.forEach(p=>sum[p.unit]=(sum[p.unit]||0)+(+p.qty||0));
   return `<div class="item"><div><b dir="auto" style="text-align:left">${esc(t.name)}</b><small>Code ${esc(t.code)}, ${mine.length} in stock</small></div><div class="q">${esc(Object.entries(sum).map(([u,n])=>fmt(n)+' '+u).join(' + '))}</div><div class="acts" data-id="${esc(t.id)}"><button data-a="label">New label</button><button data-a="edit">Edit</button><button data-a="del" class="del">Delete</button></div></div>`}).join('')
-  ||`<div class="empty">${ready?'No wood types yet. Add one above.':'Loading your wood types…'}</div>`;
- const left=WOODS.filter(w=>!types.some(t=>t.code===w[1]||t.name.toLowerCase()===w[0].toLowerCase()));$('sugbox').hidden=!ready||!left.length;
- $('sugs').innerHTML=left.map(w=>`<button type="button" data-c="${w[1]}">${w[0]}</button>`).join('')};
+  ||`<div class="empty">${ready?'No wood types yet. Add one above.':'Loading your wood types…'}</div>`;};
 const fillNames=()=>{$('names').innerHTML=[...new Set(prods.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>p.title).filter(Boolean))].slice(0,40).map(n=>`<option value="${esc(n)}"></option>`).join('')};
 const changed=()=>{fillNames();types.sort((a,b)=>String(a.name).localeCompare(b.name));lens.sort((a,b)=>String(a.name||'').localeCompare(b.name||'')||(mm(a)||0)-(mm(b)||0));grades.sort((a,b)=>String(a.name).localeCompare(b.name));fillTypes();fillLens();fillGrades();listGrades();$('gsave').disabled=!ready;refreshNum();listProds();listTypes();listLens();$('lsave').disabled=!ready;$('save').disabled=busy||!ready||!types.length&&!edit;$('tsave').disabled=!ready;preview()};
 
@@ -397,7 +390,6 @@ const addType=async(name,code)=>{
  const id=tedit?.id||'t'+Date.now().toString(36),v={...(tedit?bare(tedit):{}),name,code};if(tedit&&tedit.code!==code)v.next=1;
  try{await put('types',id,v);say('tmsg',name+(tedit?' updated.':' added.'));treset()}catch(x){say('tmsg',failed(x),true)}};
 $('tform').onsubmit=e=>{e.preventDefault();if(ready)addType($('tname').value.trim(),$('tcode').value)};
-$('sugs').onclick=e=>{const w=WOODS.find(w=>w[1]===e.target.dataset.c);if(w){treset();addType(...w)}};
 $('tlist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const t=types.find(x=>x.id===b.parentNode.dataset.id);if(!t)return;
  if(b.dataset.a==='label'){reset();$('type').value=t.id;refreshNum();remember();preview();location.hash='label';return}
  if(b.dataset.a==='edit'){tedit=t;$('tname').value=t.name;$('tcode').value=t.code;$('tsave').textContent='Save';$('ttitle').textContent='Edit '+t.name;$('tcancel').hidden=false;say('tmsg','');scrollTo(0,0);return $('tname').focus()}
@@ -411,7 +403,6 @@ const addLen=async l=>{
 $('lform').onsubmit=e=>{e.preventDefault();if(!ready)return;const l={name:$('lname').value.trim()},v=$('lval').value.trim();
  if(v){l.value=parse(v);l.unit=$('lunit').value;if(!(l.value>0)){say('lmsg','Type the measure as a number, like 2.5, or leave it empty.',true);return $('lval').focus()}}
  addLen(l)};
-$('lsugs').onclick=e=>{const b=e.target.closest('button');if(b)addLen({name:b.textContent})};
 $('llist').onclick=async e=>{const b=e.target.closest('button'),l=b&&lens.find(x=>x.id===b.parentNode.dataset.id);
  if(l&&sure(b))try{await drop('lengths',l.id);say('lmsg',ltext(l)+' deleted. Saved products keep it.')}catch(x){say('lmsg',failed(x),true)}};
 
@@ -420,7 +411,6 @@ const addGrade=async n=>{if(!n)return say('gmsg','Type the grade, like A.',true)
  if(grades.some(g=>gtext(String(g.name)).toLowerCase()===gtext(n).toLowerCase()))return say('gmsg',gtext(n)+' is already in the list.',true);
  try{await put('grades','g'+Date.now().toString(36),{name:n});say('gmsg',gtext(n)+' added.');$('gname').value=''}catch(x){say('gmsg',failed(x),true)}};
 $('gform').onsubmit=e=>{e.preventDefault();if(ready)addGrade($('gname').value.trim())};
-$('gsugs').onclick=e=>{const b=e.target.closest('button');if(b)addGrade(b.textContent)};
 $('glist').onclick=async e=>{const b=e.target.closest('button'),g=b&&grades.find(x=>x.id===b.parentNode.dataset.id);
  if(g&&sure(b))try{await drop('grades',g.id);say('gmsg',gtext(String(g.name))+' deleted. Saved products keep it.')}catch(x){say('gmsg',failed(x),true)}};
 
