@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffc83d"><meta name="apple-mobile-web-app-title" content="Veneer labels"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffc83d"><meta name="apple-mobile-web-app-title" content="Veneer labels"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Veneer barcode labels</title>
 <meta name="claude:search" content="A barcode label maker for wood veneer stock. Pick a wood type, enter a number and the square meters, and it gives the product a number and makes a printable PDF label with a logo and a Code 128 barcode. Has a searchable list of saved products to reprint or mark as sold and an add menu for wood types, lengths and grades. Bright and friendly, with large high-contrast text that is easy to read and a big label preview on wood grain. Also: inventory label app, product barcode generator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+Bhaijaan+2:wght@600;700&family=Cairo:wght@500;700&display=swap">
 <!-- digits only, so every zero is plain; letters come from the next font in the list -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&text=0123456789&display=swap">
 <script src="supabase.js"></script>
-<script>/* one shared list for every signed-in device. The key below is made to be public: the database itself only answers allowed logins */
-{const sb=supabase.createClient('https://yuoexgtjugiqclfnmkqd.supabase.co','sb_publishable_9k2BdABE0KBJyWgB79GJlg_h-oUVXLq');
+<script>/* one shared list for every device that has opened the private link (?k=...). The key below is made to be public:
+   the database only answers when the private code comes with the request, and that code is not in this file */
+{const q=new URLSearchParams(location.search).get('k')||'';let code=q;try{if(q)localStorage.shopCode=q;else code=localStorage.shopCode||''}catch{}
+const sb=supabase.createClient('https://yuoexgtjugiqclfnmkqd.supabase.co','sb_publishable_9k2BdABE0KBJyWgB79GJlg_h-oUVXLq',{global:{headers:{'x-shop-code':code}},auth:{persistSession:false,autoRefreshToken:false}});
+let room=null;const ring=()=>room?.send({type:'broadcast',event:'changed',payload:{}});
 const L=[],meta={fromCache:false};let C={},writes=0,loaded=false,open;const opened=new Promise(r=>open=r),$=i=>document.getElementById(i);
 const fire=()=>loaded&&L.forEach(f=>f()),ok=r=>{if(r.error)throw r.error;return r.data};
 const load=async()=>{for(;;){const w=writes,N={};for(let i=0;;i+=1000){const a=ok(await sb.from('docs').select('path,data').order('path').range(i,i+999));for(const r of a)if(r.data)N[r.path]=r.data;if(a.length<1000)break}
  if(w===writes){C=N;loaded=true;fire();return}}};
-const keep=(p,v)=>{writes++;if(v)C[p]=v;else delete C[p];fire()};
+const keep=(p,v)=>{writes++;if(v)C[p]=v;else delete C[p];fire();ring()};
 const snap=p=>({id:p.split('/')[1],exists:p in C,data:()=>C[p],metadata:meta});
 const watch=g=>n=>{const f=()=>n(g());L.push(f);if(loaded)setTimeout(f);return()=>L.splice(L.indexOf(f),1)};
 const doc=p=>({get:async()=>snap(p),onSnapshot:watch(()=>snap(p)),
@@ -37,30 +40,20 @@ const bring=async()=>{let old;try{old=JSON.parse(localStorage.veneerData||'null'
  localStorage.veneerDataMoved=localStorage.veneerData;localStorage.removeItem('veneerData');
  if(n)setTimeout(()=>{$('note').hidden=false;$('note').textContent='What you added on this device before is now in the shared list.'+(moved.length?' Some numbers were used on another device: '+moved.join(', ')+'. Print new labels for these.':'')},800)};
 
-/* login */
-let mode='in',busy=false;
-const tell=(t,bad)=>{$('lgmsg').textContent=t;$('lgmsg').className='msg'+(bad?' bad':'')};
-const look=m=>{mode=m;$('login').hidden=false;$('lgt').textContent={in:'Sign in',up:'Make your login',new:'Choose a new password'}[m];$('lgb').textContent={in:'Sign in',up:'Make login',new:'Save password'}[m];$('lgs').textContent=m==='up'?'I already have a login':'First time? Make your login';
- $('lgs').hidden=m==='new';$('lgf').hidden=m!=='in';$('lge').parentNode.hidden=m==='new';$('lgp').autocomplete=m==='in'?'current-password':'new-password'};
-const words=e=>/invalid login/i.test(e.message)?'Wrong email or password.':/not confirmed/i.test(e.message)?'Open the email we sent you and tap the link first.':/rate|too many|seconds/i.test(e.message)?'Too many tries. Wait a while, then try again.':/password/i.test(e.message)?e.message:/fetch|network/i.test(e.message)?'No connection. Check your internet and try again.':e.message;
-let inside=false;
-const enter=async s=>{if(inside)return;inside=true;try{
-  if(!ok(await sb.rpc('can_use'))){await sb.auth.signOut();look('in');inside=false;return tell('This email is not allowed to open the stock list.',true)}
-  await load();$('login').hidden=true;$('who').textContent='Signed in as '+s.user.email;$('out').hidden=false;open(db);
-  sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},e=>{const r=e.new;if(r?.path)keep(r.path,r.data)}).subscribe(st=>{if(st==='SUBSCRIBED')load().catch(()=>{})});
-  const again=()=>document.hidden||load().catch(()=>{});document.addEventListener('visibilitychange',again);addEventListener('online',again);setInterval(again,30000);
+/* opening */
+const stop=(t,ask)=>{$('login').hidden=false;$('lgmsg').textContent=t;$('lgcode').hidden=!ask;$('lgagain').hidden=ask};
+const enter=async()=>{if(!code)return stop('This list is private. Open the full link you were sent, or type the code here.',true);
+ try{if(!ok(await sb.rpc('can_use')))return stop('This link is not right. Open the full link you were sent, or type the code here.',true);
+  await load();$('login').hidden=true;open(db);
+  const id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('room '+code)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const again=()=>document.hidden||load().catch(()=>{});
+  room=sb.channel('shop-'+id);room.on('broadcast',{event:'changed'},again).subscribe(st=>{if(st==='SUBSCRIBED')again()});
+  document.addEventListener('visibilitychange',again);addEventListener('online',again);setInterval(again,10000);
   bring().catch(()=>{})
- }catch(e){inside=false;look('in');tell(words(e),true);addEventListener('online',()=>enter(s),{once:true})}};
-document.addEventListener('DOMContentLoaded',()=>{
- $('lgform').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('lgb').disabled=true;tell('One moment…');const email=$('lge').value.trim(),password=$('lgp').value,back=location.origin+location.pathname;
-  try{if(mode==='in'){ok(await sb.auth.signInWithPassword({email,password}));tell('Opening your list…')}
-   else if(mode==='up'){const d=ok(await sb.auth.signUp({email,password,options:{emailRedirectTo:back}}));if(!d.session){look('in');tell('Check your email and tap the link. Then sign in here.')}}
-   else{ok(await sb.auth.updateUser({password}));mode='in';tell('Password saved.');const {data}=await sb.auth.getSession();if(data.session)enter(data.session)}
-   $('lgp').value=''}catch(x){tell(words(x),true)}busy=false;$('lgb').disabled=false};
- $('lgs').onclick=()=>{look(mode==='up'?'in':'up');tell('')};
- $('lgf').onclick=async()=>{const email=$('lge').value.trim();if(!email)return tell('Type your email first.',true);try{ok(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}));tell('Check your email for a link to choose a new password.')}catch(x){tell(words(x),true)}};
- $('outb').onclick=async()=>{await sb.auth.signOut();location.reload()};
- sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')return look('new');if(mode==='new')return;if(s)enter(s);else if(ev==='INITIAL_SESSION')look('in')}))});
+ }catch{stop('No connection. Check your internet.',false)}};
+document.addEventListener('DOMContentLoaded',()=>{enter();
+ $('lgagain').onclick=()=>location.reload();addEventListener('online',()=>{if(!loaded)location.reload()});
+ $('lgcode').onsubmit=e=>{e.preventDefault();const v=$('lgc').value.trim();if(v)location.search='?k='+encodeURIComponent(v.includes('k=')?v.split('k=')[1].split(/[&#]/)[0]:v)}});
 window.claude={use:async n=>n==='db'?opened:n==='desktop'?{window:{print:async()=>{window.print();return true}}}:null}}
 </script>
 <style>
@@ -109,12 +102,10 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
 @media(max-width:700px){#v-label{grid-template-columns:1fr;min-height:0}#wood{min-height:230px;padding:8px}#scan{padding:10px}}
 </style>
 <style>#login{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:24px 16px}
-#login form{width:min(100%,420px);display:grid;gap:16px}#login button{min-height:54px}#out{margin-top:56px;padding-top:20px;border-top:1px solid var(--line)}</style>
-<div id="login" hidden><form id="lgform"><h2 id="lgt">Sign in</h2>
- <div><label for="lge">Email</label><input id="lge" type="email" autocomplete="username" autocapitalize="none" required></div>
- <div><label for="lgp">Password</label><input id="lgp" type="password" minlength="8" autocomplete="current-password" required></div>
- <button class="go" id="lgb">Sign in</button><p class="msg" id="lgmsg" role="status"></p>
- <button type="button" id="lgs">First time? Make your login</button><button type="button" id="lgf">Forgot password</button></form></div>
+#login form{width:min(100%,420px);display:grid;gap:16px}#login button{min-height:54px}</style>
+<div id="login" hidden><div style="width:min(100%,420px);display:grid;gap:16px"><h2>Veneer labels</h2><p id="lgmsg" role="status" style="margin:0;font-size:21px"></p>
+ <form id="lgcode" hidden><label for="lgc">Code</label><input id="lgc" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="go">Open</button></form>
+ <button type="button" class="go" id="lgagain" hidden>Try again</button></div></div>
 <main>
 <section id="v-label">
  <form id="form" autocomplete="off">
@@ -167,7 +158,6 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
  <form id="gform" autocomplete="off"><div><label for="gname">New grade</label><input id="gname" maxlength="16" placeholder="A"></div><button class="go" id="gsave">Add grade</button></form>
  <p class="msg" id="gmsg" role="status"></p>
  <div id="gsugbox"><p class="lab">Quick add</p><div class="row" id="gsugs" style="gap:8px;margin-bottom:24px"></div></div><div id="glist"></div>
- <div id="out" hidden><p id="who" style="margin:0 0 10px;overflow-wrap:anywhere"></p><button type="button" id="outb">Sign out</button></div>
 </section>
 </main>
 <style>
