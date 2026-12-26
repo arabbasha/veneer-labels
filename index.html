@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b0f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veneer labels"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Veneer barcode labels</title>
+<meta name="claude:search" content="A barcode label maker for wood veneer stock. Pick a wood type, enter a number and the square meters, and it gives the product a number and makes a printable PDF label with a logo and a Code 128 barcode. Has a searchable list of saved products to reprint or mark as sold and an add menu for wood types, lengths and grades. Bright and friendly, with large high-contrast text that is easy to read and a big label preview on wood grain. Also: inventory label app, product barcode generator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+Bhaijaan+2:wght@600;700&family=Cairo:wght@500;700&display=swap">
+<!-- digits only, so every zero is plain; letters come from the next font in the list -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&text=0123456789&display=swap">
+<script>/* file version: keeps data in this browser and uses the browser's own print window */
+window.claude={use:async n=>{
+ if(n==='desktop')return{window:{print:async()=>{window.print();return true}}};
+ if(n!=='db')return null;
+ const K='veneerData',L=[],meta={fromCache:false},all=()=>JSON.parse(localStorage.getItem(K)||'{}'),put=d=>{localStorage.setItem(K,JSON.stringify(d));L.forEach(f=>f())};
+ const snap=p=>{const d=all();return{id:p.split('/')[1],exists:p in d,data:()=>d[p],metadata:meta}};
+ const watch=g=>n=>{const f=()=>n(g());L.push(f);setTimeout(f);return()=>L.splice(L.indexOf(f),1)};
+ addEventListener('storage',()=>L.forEach(f=>f()));
+ return{doc:p=>({get:async()=>snap(p),set:async v=>{const d=all();d[p]=v;put(d)},delete:async()=>{const d=all();delete d[p];put(d)},onSnapshot:watch(()=>snap(p))}),
+  collection:c=>({onSnapshot:watch(()=>({docs:Object.keys(all()).filter(k=>k.startsWith(c+'/')).map(snap),metadata:meta}))})}}};
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17110b);--ink:light-dark(#1b1009,#fffaf3);--soft:light-dark(#54402f,#e0cdbb);--line:light-dark(#8d7865,#8f7a68);--field:light-dark(#fff,#241a12);--bar:light-dark(#ffc83d,#3b2412);--barink:light-dark(#1b1009,#fff);--go:light-dark(#0b45b8,#9cc4ff);--goink:light-dark(#fff,#06204f);--bad:light-dark(#a81408,#ffb0a4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 Lexend,"Atkinson Hyperlegible",Cairo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,nav a,button,#num,#meters,.item b,.item .q{font-family:"Baloo Bhaijaan 2",Cairo,sans-serif!important}option{background:var(--field)}
+h1,h2{line-height:1.05;margin:0}h2{font-size:42px}
+label,.lab{display:block;font-weight:600;margin-bottom:6px}
+input,select{width:100%;height:54px;padding:0 12px;font:inherit;color:inherit;background:var(--field);border:2px solid var(--line);border-radius:14px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--go);box-shadow:0 0 0 2px var(--go);outline:none}
+button{min-height:44px;padding:0 16px;font:700 19px Lexend,"Atkinson Hyperlegible",Cairo,sans-serif;border:2px solid var(--line);border-radius:14px;background:var(--field);color:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--go)}button:active{transform:translateY(1px)}
+button.go{background:var(--go);border-color:var(--go);color:var(--goink);font-weight:700}button.go:hover{filter:brightness(1.12)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.hint{color:var(--soft);font-size:17px;margin:6px 0 0}.msg{min-height:24px;margin:0;font-weight:500}.msg.bad{color:var(--bad)}
+.row{display:flex;gap:12px;flex-wrap:wrap}.page{max-width:1240px;margin:auto;padding:32px max(16px,4vw) 64px}
+[hidden]{display:none!important}
+#sheet{display:none}@media print{body{background:#fff}body>*:not(#sheet){display:none!important}#sheet{display:block}#sheet svg{display:block;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#sheet svg:last-child{break-after:auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--bar);color:var(--barink);display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;padding:8px max(16px,4vw)}
+header h1{font-size:29px;padding:8px 0}nav{display:flex;gap:4px;margin-inline-start:-10px}
+nav a{color:var(--barink);text-decoration:none;font-weight:600;padding:10px;min-height:44px;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focus-visible{outline-color:var(--barink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#auto select{width:auto;max-width:260px;height:44px}#auto span{font-weight:400}
+#auto,#inst{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px max(16px,4vw);border-bottom:1px solid var(--line);font-weight:500}
+#note{margin:0;padding:10px max(16px,4vw);background:#ffd9a0;color:#2a1a04}
+</style>
+<header><h1>Veneer barcode labels</h1><nav><a href="#label">New label</a><a href="#products">Products</a><a href="#types">Add menu</a></nav></header>
+<div id="inst" hidden><span>To press Print and go straight to the printer window, use the installed app.</span><button type="button" class="go" id="instb">Install on this computer</button></div>
+<div id="auto" hidden><b>Auto print</b><label for="aprn" class="sr">Printer</label><select id="aprn"></select><button type="button" class="go" id="abtn">Turn on</button><button type="button" id="atest" hidden>Print a test label</button><span id="amsg" role="status">When this is on, labels saved on your iPhone print here by themselves.</span></div>
+<p id="note" role="status" hidden></p>
+<style>
+#v-label{display:grid;grid-template-columns:minmax(320px,39%) minmax(0,1fr);min-height:calc(100vh - 62px)}
+#form{padding:28px max(16px,4vw) 32px;display:grid;gap:18px;align-content:start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#meters,#copies{font-size:30px;font-weight:600;height:60px}.mq{grid-template-columns:2fr 1fr}#act{display:grid;gap:8px}#msg:empty{display:none}
+#num{border:0;padding:0;height:42px;background:none;font-size:31px;font-weight:700}#num::placeholder{font-size:16px;font-weight:400}
+#wood{position:relative;overflow:hidden;display:grid;place-items:start center;padding:16px;min-height:320px}
+#wood>svg{position:absolute;inset:0;width:100%;height:100%}
+#scan{position:relative;width:min(100%,760px);padding:14px}
+#cv{display:block;width:100%;height:auto;background:#fff;border-radius:10px;box-shadow:0 3px 0 #0003,0 14px 30px #0005}
+@media(max-width:700px){#v-label{grid-template-columns:1fr;min-height:0}#wood{min-height:230px;padding:8px}#scan{padding:10px}}
+</style>
+<main>
+<section id="v-label">
+ <form id="form" autocomplete="off">
+  <h2 id="ftitle">New label</h2>
+  <div id="notypes" hidden><p style="margin:0 0 10px">Add your first wood type, then you can make labels.</p><button type="button" class="go" id="gotypes">Add a wood type</button></div>
+  <div><label for="title">Number:</label><input id="title" autocapitalize="characters" autocorrect="off" enterkeyhint="next" maxlength="30" aria-required="true" placeholder="Required" list="names"><datalist id="names"></datalist></div>
+  <div><label for="type">Wood type</label><select id="type"></select></div>
+  <div class="two"><div><label for="len">Length</label><select id="len"></select><p class="hint" id="nolen">Add lengths in the Add menu and they show up here.</p></div>
+  <div><label for="grade">Grade</label><select id="grade"></select><p class="hint" id="nograde">Add grades in the Add menu and they show up here.</p></div></div>
+  <div class="two mq"><div><label for="meters">Square meters (m²)</label><input id="meters" inputmode="decimal" enterkeyhint="done" placeholder="0"></div>
+  <div><label for="copies">Copies</label><input id="copies" type="number" inputmode="numeric" min="1" max="100" value="1"></div></div>
+  <div><label for="num">Product number</label><input id="num" readonly tabindex="-1" placeholder="Add a wood type first"><p class="hint">Made automatically. Each new label gets the next number.</p></div>
+  <div id="act"><p class="msg" id="msg" role="status"></p><div class="row"><button class="go" id="save" style="flex:1">Save and print</button><button type="button" id="cancel" hidden>Cancel</button></div><p class="hint" id="via" hidden></p></div>
+ </form>
+ <div id="wood"><div id="scan"><canvas id="cv" role="img" aria-label="Label preview"></canvas></div></div>
+</section>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:20px}.top>div{flex:0 1 380px}
+.item{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.item b{display:block;font:700 25px/1.2 "Baloo Bhaijaan 2",Cairo,sans-serif;overflow-wrap:anywhere}.item small{font-size:17px;color:var(--soft)}
+.item .q{font-size:25px;font-weight:600}.acts{display:flex;gap:6px;flex-wrap:wrap}.acts button{padding:0 12px}.del{color:var(--bad)}
+#show [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.item{transition:background .15s}
+.isold .q{text-decoration:line-through;color:var(--soft)}.item .tag{color:var(--go);font-weight:600}
+.empty{padding:40px 0;border-top:1px solid var(--line);font-size:18px}
+#tform{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end;margin:20px 0 8px}#tform .btns{display:flex;gap:8px}#tform button{min-height:48px}
+#lform{display:grid;grid-template-columns:2fr 1fr 92px auto;gap:12px;align-items:end;margin:20px 0 8px}#lform button{min-height:48px}#gform{display:grid;grid-template-columns:minmax(0,320px) auto;justify-content:start;gap:12px;align-items:end;margin:20px 0 8px}#gform button{min-height:48px}#glist .item,#llist .item{grid-template-columns:minmax(0,1fr) auto}#glist .acts,#llist .acts{grid-column:auto}
+#sugs button{min-height:44px;font-weight:500}
+@media(max-width:700px){.item{grid-template-columns:minmax(0,1fr) auto}.acts{grid-column:1/-1}#lform{grid-template-columns:1fr 92px}#lform>:first-child{grid-column:1/-1}#lform button{grid-column:1/-1;justify-self:start}#tform{grid-template-columns:1fr}#tform>:first-child,#tform .btns{grid-column:1/-1}}
+</style>
+<section id="v-products" class="page" hidden>
+ <div class="top"><h2>Products</h2><div><label for="q">Search or scan a barcode</label><input id="q" type="search" autocomplete="off"></div></div>
+ <div class="row" id="show" role="group" aria-label="Which products to show" style="gap:8px"><button type="button" data-v="stock">In stock</button><button type="button" data-v="sold">Sold</button><button type="button" data-v="all">All</button></div>
+ <p class="msg" id="pmsg" role="status" style="margin:8px 0"></p><div id="plist"></div><button id="more" hidden>Show more</button>
+</section>
+<section id="v-types" class="page" hidden>
+ <h2 id="ttitle">Wood types</h2>
+ <form id="tform" autocomplete="off"><div><label for="tname">Wood name</label><input id="tname" maxlength="40" placeholder="Walnut"></div>
+ <div><label for="tcode">Short code</label><input id="tcode" maxlength="5" placeholder="WAL" spellcheck="false"></div>
+ <div class="btns"><button class="go" id="tsave">Add type</button><button type="button" id="tcancel" hidden>Cancel</button></div></form>
+ <p class="hint">The short code is filled in for you. It starts the product number, like WAL-0001.</p>
+ <p class="msg" id="tmsg" role="status"></p>
+ <div id="sugbox"><p class="lab">Quick add</p><div class="row" id="sugs" style="gap:8px;margin-bottom:24px"></div></div>
+ <div id="tlist"></div>
+ <h2 style="margin-top:56px">Lengths</h2>
+ <form id="lform" autocomplete="off"><div><label for="lname">Name</label><input id="lname" maxlength="24" placeholder="Panel size"></div>
+ <div><label for="lval">Measure (optional)</label><input id="lval" inputmode="decimal" placeholder="2.5"></div>
+ <div><label for="lunit">Unit</label><select id="lunit"><option>m</option><option>cm</option></select></div><button class="go" id="lsave">Add length</button></form>
+ <p class="msg" id="lmsg" role="status"></p><div id="lsugbox"><p class="lab">Quick add</p><div class="row" id="lsugs" style="gap:8px;margin-bottom:24px"></div></div><div id="llist"></div>
+ <h2 style="margin-top:56px">Grades</h2>
+ <form id="gform" autocomplete="off"><div><label for="gname">New grade</label><input id="gname" maxlength="16" placeholder="A"></div><button class="go" id="gsave">Add grade</button></form>
+ <p class="msg" id="gmsg" role="status"></p>
+ <div id="gsugbox"><p class="lab">Quick add</p><div class="row" id="gsugs" style="gap:8px;margin-bottom:24px"></div></div><div id="glist"></div>
+</section>
+</main>
+<style>
+button,a,select,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(hover:none){button:hover{border-color:var(--line)}button.go:hover{background:var(--go)}}
+@media(max-width:500px){
+ :root{--nav:calc(62px + env(safe-area-inset-bottom,0px))}
+ body{font-size:19px;padding-bottom:var(--nav)}
+ header{padding:4px 16px}header h1{font-size:26px;padding:6px 0}
+ nav a[aria-current]{background:var(--go);color:var(--goink);border-color:var(--go)}nav{position:fixed;inset:auto 0 0;z-index:5;margin:0;gap:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+ nav a{display:grid;place-items:center;height:61px;padding:0;font-size:19px;border-bottom:0;border-top:3px solid transparent}
+ #form{padding:18px 16px 0;gap:14px}#ftitle{font-size:34px}label,.lab{margin-bottom:3px;font-size:19px}
+ input,select{height:54px;font-size:21px}#meters,#copies,#title{height:60px;font-size:30px;font-weight:600}
+ #title::placeholder{font-size:20px;font-weight:400}#num{height:38px;font-size:29px}#num+.hint{display:none}
+ #act{position:sticky;bottom:var(--nav);z-index:4;margin:0 -16px;padding:12px 16px;background:var(--bg);border-top:1px solid var(--line)}
+ #save,#cancel{min-height:60px;font-size:24px}
+ #wood{padding:10px 6px 16px}#scan{padding:8px}
+ .page{padding:20px 16px 40px}.top{gap:12px;margin-bottom:14px}.top>div{flex:1 1 100%}
+ #show{display:grid;grid-template-columns:repeat(3,1fr)}#show button{padding:0 4px;min-height:50px}
+ .item{padding:16px 0;gap:10px 12px}.item b{font-size:27px}.item small{font-size:18px}.item .q{font-size:27px}
+ #plist .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.acts button{min-height:54px;padding:0 2px;line-height:1.1;font-size:19px}
+ #tform button,#lform button,#gform button{min-height:54px}#sugs button,#lsugs button,#gsugs button{min-height:50px;min-width:64px}
+}
+</style>
+<div id="sheet"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const WOODS=[['Oak','OAK'],['Walnut','WAL'],['Beech','BEE'],['Ash','ASH'],['Mahogany','MAH'],['Sapele','SAP'],['Teak','TEA'],['Maple','MAP'],['Cherry','CHE'],['Wenge','WEN']];
+let db=null,dl=null,desk=null,ready=false,types=[],prods=[],lens=[],wantLen='',editLen='',grades=[],wantG='',editG='',edit=null,tedit=null,shown=60,codeTouched=false,busy=false;
+
+/* wood grain picture */
+const grain=(c,w=600,h=600)=>{let s='';const n=Math.round(w/22),cx=w*.46,cy=h*.55;
+ for(let i=-n;i<=n;i++){const x=cx+i*24+Math.sin(i*2.3)*6,b=Math.sign(i||1)*Math.max(0,95-Math.abs(i)*9);
+  s+=`<path d="M${x} -10C${x+Math.sin(i)*8} ${cy-150} ${x+b} ${cy-90} ${x+b} ${cy}S${x+Math.cos(i)*9} ${cy+180} ${x} ${h+10}" stroke="#5a3010" stroke-opacity="${(.13+.1*Math.abs(Math.sin(i*1.7))).toFixed(2)}" stroke-width="${(2+3*Math.abs(Math.sin(i*3.1))).toFixed(1)}"/>`}
+ for(let i=1;i<6;i++)s+=`<ellipse cx="${cx}" cy="${cy}" rx="${i*13}" ry="${i*44}" stroke="#5a3010" stroke-opacity=".2" stroke-width="1.5"/>`;
+ return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${w}" height="${h}" fill="${c}"/><g fill="none">${s}</g></svg>`};
+
+/* numbers */
+const digits=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').trim();
+const parse=s=>{s=digits(s);if(/^\d+,\d{3}$/.test(s))return NaN;s=s.replace(',','.');return /^\d*\.?\d+$/.test(s)||/^\d+\.$/.test(s)?+s:NaN};
+const fmt=n=>(Math.round(n*1000)/1000).toLocaleString('en-US',{maximumFractionDigits:3});
+const cur=()=>types.find(t=>t.id===$('type').value);
+const nextNum=t=>{if(!t)return'';let m=(+t.next||1)-1;for(const p of prods)if(p.id.startsWith(t.code+'-')){const k=p.id.slice(t.code.length+1);if(/^\d+$/.test(k))m=Math.max(m,+k)}return t.code+'-'+String(m+1).padStart(4,'0')};
+const refreshNum=()=>{if(edit)return;$('num').value=nextNum(cur())};
+
+/* label: same drawing for the preview and the PDF, in mm */
+const bits=t=>{const o={};JsBarcode(o,t,{format:'CODE128'});return o.encodings.map(e=>e.data).join('')};
+const bars=(t,W,H,row,ti)=>{const b=bits(t),raw=(W-10)/(b.length+20),sn=Math.floor(raw/.125)*.125,m=sn>=.25?sn:raw,x0=(W-m*b.length)/2,y=ti?(row?110:90):row?102:80,out=[];
+ for(let i=0;i<b.length;){if(b[i]==='0'){i++;continue}let j=i;while(b[j]==='1')j++;out.push([x0+i*m,y,(j-i)*m,129-y]);i=j}return out};
+/* logo in plain black, since label printers have no color */
+const pic=u=>{const i=new Image();i.src='data:image/png;base64,'+u;return i};
+const LOGO={black:pic('iVBORw0KGgoAAAANSUhEUgAAAPwAAAD8CAAAAAB2wJa7AAADP0lEQVR42u3cT0gUURzA8d+2kRiFRZAQFIFdrMBD9AdhRe1Shwo0AunSLcpLESV2sUveRLBbl/5BhyAIhLoURlEZGB0Mt6BOatYhWg8miTAdjPCgzXvje8/33ny/J/+8nfUzb5yd3dlZESIiIiIiIiIiIiIiIiIiIiIiIiJa5QaS9FSXpbCoATN/9Roziym5XdeNXuHDDDx48ODBgwcPHjx48ODBgwcPHjx48ODBgwcPHjx48ODBgwcPHjx48ODBgwcPHjx48ODBgwcPHjz4yPHrrucWXz/0u9bNPb13e13dSOpC2iaTJKnO5cxfTh5uE/k0mzJsbXzyDTfOLHzRJXnb7Pe+Ur/DyDb7tm+j/y417UsdXTBzpx3pl/aWmxSX9aI+dUjngyV/3N27+LuqufwcsdTc0n1EiKZF/+p/a80L/dTP7PvXwOte6gGhJxf/6ndX9sAacA3DyxwJDEVP75hZ9jDoQOT0nhUfTqod23+s8s++83+/vKK0CLUjvKeHA9sqCgZfybkQmH3Q5CqSmfVB4XeXTb6Gdz4o+3zZ6AuYd4LCdyqOKyqO27o/IPxxo7tFkepf4djvnzaMl+GDweC3T4jhkxYXg7GPTxg/Y/MmGPxV5ZFF5ZGVI4Hg2w0fB4qISCBPkW+etTDzUtcQBL40b2Pmayoh2Mf2iI1T1NNjIeC7jD/3W+jo42iezOqfrnoSgL1PZ3BRa9HN3uObEktbSQCPdm8PibX35AxKRLs73Zmv+xzR7k535r9899t+TW+43g5PJtu9xrfY3E483+U9b7E687Kx0WP8ySm7M+/11Bdsv/30pb/2S7ZXluwbiWbi9Wf+nbf2R9q3KGrfYuqYp/gTP6xvKt7u8iqbxcH77W/HcFifdeY9PXlTcHKlxeyoj/Z7btaXtD7zEL9p2g3ex13e+I4MNypmuac5/96ic+6Do83ex6nP5Mh2mcmuLZ7ZvwoRERGRhfrdXk7aLz59eECz23Vd4pMTwIMHDx48ePDgwYMHDx48ePDgwYMHDx48ePDgwYMHDx48ePDgwYMHDx48ePDgwYMHDx48ePDgwfuGd/y5Sa+FiIiIiIiIiIiIiIiIiIiIiIiIiFa5PzaXLYSlvDj2AAAAAElFTkSuQmCC')};
+const gtext=g=>/grade|[^\x00-\x7f]/i.test(g)?g:'Grade '+g;
+const F='Lexend,"Atkinson Hyperlegible",Cairo,Arial,sans-serif';
+const fit=(c,t,mm,max,wt)=>{do{c.font=`${wt} ${mm}px ${F}`;if(c.measureText(t).width<=max)break;mm*=.95}while(mm>1);return mm};
+const drawLabel=(cv,it,W,H,s,withBars)=>{cv.width=Math.round(W*s);cv.height=Math.round(H*s);const c=cv.getContext('2d');c.scale(s,s);
+ /* A6, all in mm: logo and wood, square meters, length and grade, barcode */
+ c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#000';c.textBaseline='alphabetic';c.direction='ltr';const p=7,R=W-p,l=it.length,g=it.grade,row=!!(l||g);
+ const logo=LOGO.black;if(logo.naturalWidth)c.drawImage(logo,p,p,26,26);
+ const put=(t,mm,x,y,w,wt=700)=>{fit(c,t,mm,w,wt);c.fillText(t,x,y)},line=y=>c.fillRect(p,y,W-2*p,.6);
+ c.textAlign='left';put(it.name,17,38,25.5,R-38);line(39);
+ /* with a name the rows sit closer together; older products without one keep the roomier layout */
+ const ti=it.title,Y=ti?{q:65.3,qv:81.8,qs:17,a:85,c:90.3,v:101.5,b:105.5}:{q:47.5,qv:67.5,qs:23,a:73,c:81,v:92,b:97};
+ if(ti){put('Number:',4.4,p,44.3,60,600);put(ti,11,p,56,W-2*p);line(60)}
+ put('Quantity',ti?4.4:5,p,Y.q,60,600);put(it.qty+' '+it.unit,Y.qs,p,Y.qv,W-2*p);line(Y.a);
+ if(row){const half=(W-2*p)/2,both=l&&g,z=ti?10:11.5;if(l){put('Length',ti?4.4:5,p,Y.c,40,600);put(l,z,p,Y.v,both?half-4:W-2*p)}
+  if(g){const x=both?p+half+4:p;put('Grade',ti?4.4:5,x,Y.c,40,600);put(g,z,x,Y.v,R-x)}if(both)c.fillRect(W/2-.3,Y.a,.6,Y.b-Y.a);line(Y.b)}
+ c.textAlign='center';put(it.num,11.5,W/2,140,W-2*p);
+ if(withBars&&it.num)for(const r of bars(it.num,W,H,row,ti))c.fillRect(...r)};
+const wh=()=>[105,148];
+const titleVal=()=>digits($('title').value).replace(/\s+/g,' ');
+const okNum=v=>/^[A-Z0-9][A-Z0-9-]{0,13}$/.test(v);
+const preview=()=>{const t=cur(),[W,H]=wh(),m=parse($('meters').value),num=$('num').value;
+ drawLabel($('cv'),{name:t?.name||edit?.name||'Wood type',qty:m>0?fmt(m):'0',unit:'m²',num:okNum(num)?num:'',length:$('len').value,grade:$('grade').value,title:titleVal()},W,H,12,true);
+ if(!$('wood').querySelector('svg'))$('wood').insertAdjacentHTML('afterbegin',grain('#d99a55'))};
+/* one A6 page per copy, shared by the printer window and the PDF */
+const layout=it=>{const [W,H]=wh(),n=Math.min(100,Math.max(1,parseInt(it.copies)||1)),cv=document.createElement('canvas');drawLabel(cv,it,W,H,16,false);
+ return{W,H,n,img:cv.toDataURL('image/png'),B:bars(it.num,W,H,!!(it.length||it.grade),it.title)}};
+const makePdf=(it,auto=true)=>{const {W,H,n,img,B}=layout(it),{jsPDF}=jspdf,d=new jsPDF({unit:'mm',format:[W,H],orientation:'p',compress:true});d.setFillColor(0,0,0);
+ for(let i=0;i<n;i++){if(i)d.addPage([W,H],'p');d.addImage(img,'PNG',0,0,W,H,'l','FAST');for(const r of B)d.rect(...r,'F')}
+ if(auto)d.autoPrint();return d.output(auto?'blob':'arraybuffer')};
+const fillSheet=async it=>{const {W,H,n,img,B}=layout(it),b=B.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`).join('');
+ $('sheet').innerHTML=`<style>@page{size:${W}mm ${H}mm;margin:0}</style>`+`<svg viewBox="0 0 ${W} ${H}" style="width:${W}mm;height:${H-.05}mm"><image href="${img}" width="${W}" height="${H}"/>${b}</svg>`.repeat(n);
+ const i=new Image();i.src=img;await i.decode()};
+const say=(i,t,bad)=>{$(i).textContent=t;$(i).className='msg'+(bad?' bad':'')};
+const print=async(p,box,pre='')=>{const it={name:p.name,qty:fmt(p.qty),unit:p.unit,num:p.id,length:p.length||'',grade:p.grade||'',title:p.title||'',copies:parseInt($('copies').value)||1};
+ try{await Promise.all([document.fonts.load(`700 20px ${F}`,p.name),LOGO.black.decode()])}catch{}
+ if(auto.on){say(box,pre+'Printing…');try{await printHere(it);return say(box,pre+`Label ${p.id} was sent to the printer.`)}catch(e){return say(box,pre+'The printer did not take the label: '+(e?.message||e),true)}}
+ if(!desk?.window?.print&&station.on&&db)return sendJob(it,box,pre);
+ if(desk?.window?.print){try{await fillSheet(it);say(box,pre+'Opening the printer window…');await desk.window.print();return say(box,pre+`Print window opened for ${p.id}. You can print it again from Products.`)}
+  catch(e){if(/^(EBUSY|ENOTSUP|ECANCELED)/.test(e?.message))return say(box,pre+'The printer window did not open. Press Print next to it in Products.',true)}}
+ return share(it,box,pre)};
+const share=async(it,box,pre)=>{
+ if(!dl)return say(box,pre+'This view can\'t make files. Open the app in a normal browser while signed in.',true);
+ try{await dl.save({filename:it.num+'.pdf',data:makePdf(it)});say(box,pre+howTo(it.num+'.pdf'))}
+ catch(e){say(box,pre+(e?.code==='declined'?'The label file was not saved. Press Print in Products to get it.':'The label file could not be made. Try Print again.'),e?.code!=='declined')}};
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,MAC=!IOS&&/Mac/.test(navigator.userAgent);
+const howTo=f=>IOS?`In the share menu, tap Print and choose your printer. If you saved ${f} instead, open it, tap Share, then Print.`:MAC?`Open ${f} and press Command+P. Print at 100% size.`:`Open ${f} and the printer window should come up. If not, press Ctrl+P. Print at 100% size.`;
+const offer=st=>{if(st==='opened'||st==='cancelled')return;const open=st==='installed'&&desk.install.open;$('inst').hidden=IOS||!(open||st==='available');$('instb').textContent=open?'Open the installed app':'Install on this computer';
+ $('instb').onclick=()=>desk.install[open?'open':'request']().then(offer,()=>note('That did not work. Try again from the Claude desktop app.'))};
+const useDesk=async d=>{desk=d;if(!d)return;if(d.window?.print){d.app?.dock?.setIcon(LOGO.black.src).catch(()=>{});startMac();return}
+ try{offer(await d.install?.state())}catch{}};
+
+/* auto print. The Mac app watches the jobs list and prints; phones only add jobs to it */
+let auto={on:false,printer:''},station={on:false},jobs=[],working=false,awake=null;const handled=new Set;
+const amsg=(t,bad)=>{$('amsg').textContent=t;$('amsg').style.color=bad?'var(--bad)':''};
+const run=(cmd,args)=>new Promise((ok,no)=>{let out='',err='';const p=desk.childProcess.spawn(cmd,args);p.stdout.on('data',x=>out+=x);p.stderr.on('data',x=>err+=x);p.on('error',no);p.on('close',c=>c===0?ok(out):no(new Error(err.trim()||'printer error '+c)))});
+const printHere=async it=>{await Promise.all([document.fonts.load(`700 20px ${F}`,it.name),LOGO.black.decode()]);
+ const f='/tmp/veneer-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.pdf';
+ await desk.fs.writeFile(f,new Uint8Array(makePdf(it,false)));
+ try{await run('/usr/bin/lp',['-d',auto.printer,'-o','media=A6',f])}finally{desk.fs.rm(f).catch(()=>{})}};
+const clean=j=>({name:String(j.name||'').slice(0,60),qty:String(j.qty||'').slice(0,20),unit:'m²'===j.unit?'m²':'m',num:String(j.num||''),length:String(j.length||'').slice(0,60),grade:String(j.grade||'').slice(0,30),title:String(j.title||'').slice(0,30),copies:j.copies});
+const work=async()=>{if(working||!auto.on)return;working=true;
+ try{for(;;){const j=jobs.filter(j=>j.status==='waiting'&&!handled.has(j.id)&&Date.now()-j.at<864e5).sort((a,b)=>a.at-b.at)[0];if(!j||!auto.on)break;
+  handled.add(j.id);const ref=db.doc('jobs/'+j.id);
+  try{if(!(await ref.acquire({holder:me,ttlMs:60000})).acquired)continue;
+   const now=await ref.get();if(!now.exists||now.data().status!=='waiting')continue;
+   const it=clean(now.data());if(!okNum(it.num))throw new Error('bad product number');
+   await ref.update({status:'printing'});amsg('Printing '+it.num+'…');await printHere(it);await ref.update({status:'done'});amsg('Last printed: '+it.num)}
+  catch(e){amsg('Could not print '+(j.num||'a label')+': '+(e?.message||e),true);ref.update({status:'error',why:String(e?.message||e).slice(0,200)}).catch(()=>{})}}
+ }finally{working=false}};
+const me='mac'+Math.random().toString(36).slice(2);
+const saveAuto=()=>{try{localStorage.veneerAuto=JSON.stringify(auto)}catch{}};
+const showAuto=()=>{$('abtn').textContent=auto.on?'Turn off':'Turn on';$('abtn').className=auto.on?'':'go';$('atest').hidden=!auto.on;$('aprn').disabled=auto.on};
+const findPrinters=async()=>{const a=(await run('/usr/bin/lpstat',['-e'])).split('\n').map(x=>x.trim()).filter(x=>x&&!x.startsWith('-'));
+ $('aprn').innerHTML=a.map(x=>`<option value="${esc(x)}">${esc(x.replace(/_/g,' '))}</option>`).join('');if(a.includes(auto.printer))$('aprn').value=auto.printer;return a};
+const turnOn=async()=>{const a=await findPrinters();if(!a.length)throw new Error('no printer found. Add your printer in System Settings, Printers & Scanners, then try again');
+ if(!db)throw new Error('sign in to Claude first');
+ auto={on:true,printer:$('aprn').value};saveAuto();showAuto();await db.doc('settings/station').set({on:true,printer:auto.printer});
+ if(!awake){awake=desk.childProcess.spawn('/usr/bin/caffeinate',['-i']);awake.on('error',()=>awake=null);awake.on('close',()=>awake=null)}
+ for(const j of jobs)if(j.status!=='waiting'&&Date.now()-j.at>36e5||Date.now()-j.at>864e5)db.doc('jobs/'+j.id).delete().catch(()=>{});
+ amsg('On. Keep this app open and the Mac awake.');work()};
+$('abtn').onclick=async()=>{$('abtn').disabled=true;try{
+  if(auto.on){auto.on=false;saveAuto();showAuto();awake?.kill().catch(()=>{});amsg('Off. Labels from your iPhone will not print here.');await db.doc('settings/station').set({on:false,printer:auto.printer})}
+  else{const ok=(await desk.permissions.request(['full-access']))['full-access'];
+   if(ok!=='granted'){amsg('Auto print needs full access to use your printer. Press again to allow it.',true);if(ok==='denied')await desk.permissions.manage()}
+   else if(!$('aprn').options.length&&(await findPrinters()).length>1)amsg('Choose your label printer, then press Turn on.');
+   else await turnOn()}
+ }catch(e){auto.on=false;showAuto();amsg('Could not turn on: '+(e?.message||e),true)}$('abtn').disabled=false};
+$('atest').onclick=async()=>{amsg('Printing a test label…');try{await printHere({name:'Test',qty:'0',unit:'m²',num:'TEST-0000',length:'',grade:'',copies:1});amsg('Test label sent to the printer.')}catch(e){amsg('Could not print: '+(e?.message||e),true)}};
+const startMac=async()=>{if(!desk?.childProcess||!db||startMac.did)return;startMac.did=true;
+ try{if(await desk.os.platform()!=='darwin')return}catch{return}
+ $('auto').hidden=false;let o={};try{o=JSON.parse(localStorage.veneerAuto||'{}')}catch{}auto.printer=o.printer||'';
+ db.collection('jobs').onSnapshot(s=>{if(s.metadata.fromCache)return;jobs=s.docs.map(d=>({...d.data(),id:d.id}));work()},()=>amsg('The connection was lost. Close and open the app.',true));
+ if(o.on)try{if(await desk.permissions.state('full-access')==='granted')await turnOn();else amsg('Auto print is paused. Press Turn on to start it again.',true)}catch(e){amsg('Could not turn on: '+(e?.message||e),true)}};
+const sendJob=async(it,box,pre)=>{const ref=db.doc('jobs/j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));let st='waiting',un=()=>{},gone=false;
+ say(box,pre+'Sending to your Mac…');try{await ref.set({...it,at:Date.now(),status:'waiting'})}catch(e){return say(box,pre+'The label could not be sent to your Mac. Press Print in Products to try again.',true)}
+ const slow=setTimeout(()=>{if(st!=='waiting'||gone)return;say(box,pre+'Your Mac is not answering. The label will print when the app is open there. ',true);
+  const b=document.createElement('button');b.type='button';b.textContent='Print from this device instead';$(box).append(b);
+  b.onclick=async()=>{b.disabled=true;try{const n=await ref.get();if(n.exists&&n.data().status!=='waiting')return;gone=true;un();await ref.delete();share(it,box,'')}catch{b.disabled=false}}},15000);
+ const end=()=>{gone=true;clearTimeout(slow);un();ref.delete().catch(()=>{})};
+ un=ref.onSnapshot(s=>{if(gone||!s.exists)return;const d=s.data();st=d.status;
+  if(st==='printing')say(box,pre+'Printing on your Mac…');
+  if(st==='done'){say(box,pre+`Label ${it.num} was sent to the printer.`);end()}
+  if(st==='error'){say(box,pre+'Your Mac could not print it: '+(d.why||'printer problem'),true);end()}},()=>{})};
+
+/* saving; without a database it works until the page closes */
+const put=async(col,id,v)=>{if(db)await db.doc(col+'/'+id).set(v);else{const a={types,products:prods,lengths:lens,grades}[col],i=a.findIndex(x=>x.id===id);i<0?a.push({...v,id}):a[i]={...v,id};changed()}};
+const drop=async(col,id)=>{if(db)await db.doc(col+'/'+id).delete();else{if(col==='types')types=types.filter(x=>x.id!==id);else if(col==='grades')grades=grades.filter(x=>x.id!==id);else if(col==='lengths')lens=lens.filter(x=>x.id!==id);else prods=prods.filter(x=>x.id!==id);changed()}};
+const bare=({id,...r})=>r;
+const failed=e=>e?.code==='invalid_argument'?'You can look, but you can\'t change this app. Ask the owner for access.':'Not saved. Check your internet and try again.';
+
+/* drawing the lists */
+const fillTypes=()=>{const s=$('type'),v=s.value||want;s.innerHTML=types.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')||'<option value="">No types yet</option>';
+ if(types.some(t=>t.id===v))s.value=v;$('notypes').hidden=!ready||!!types.length};
+const SIZES=['Panel size','Door size','Table size','Drawer size'];
+const ltext=l=>[l.name,+l.value>0?fmt(+l.value)+' '+(l.unit==='cm'?'cm':'m'):''].filter(Boolean).join(' '),mm=l=>Math.round(l.value*(l.unit==='cm'?10:1000));
+const fillLens=()=>{const s=$('len'),v=edit?editLen:wantLen,a=lens.map(ltext);if(edit?.length&&!a.includes(edit.length))a.push(edit.length);
+ s.innerHTML='<option value="">No length</option>'+a.map(x=>`<option>${esc(x)}</option>`).join('');s.value=a.includes(v)?v:'';$('nolen').hidden=!ready||!!lens.length};
+const listLens=()=>{$('llist').innerHTML=lens.map(l=>`<div class="item"><b>${esc(ltext(l))}</b><div class="acts" data-id="${esc(l.id)}"><button data-a="del" class="del">Delete</button></div></div>`).join('')||`<div class="empty">${ready?'No lengths yet. Add one above.':'Loading your lengths…'}</div>`;
+ const left=SIZES.filter(n=>!lens.some(l=>String(l.name||'').toLowerCase()===n.toLowerCase()));$('lsugbox').hidden=!ready||!left.length;$('lsugs').innerHTML=left.map(n=>`<button type="button">${n}</button>`).join('')};
+const GRADES=['AA','A','B','C'];
+const fillGrades=()=>{const s=$('grade'),v=edit?editG:wantG,a=grades.map(g=>String(g.name));if(edit?.grade&&!a.includes(edit.grade))a.push(edit.grade);
+ s.innerHTML='<option value="">No grade</option>'+a.map(x=>`<option>${esc(x)}</option>`).join('');s.value=a.includes(v)?v:'';$('nograde').hidden=!ready||!!grades.length};
+const listGrades=()=>{$('glist').innerHTML=grades.map(g=>`<div class="item"><b>${esc(gtext(String(g.name)))}</b><div class="acts" data-id="${esc(g.id)}"><button data-a="del" class="del">Delete</button></div></div>`).join('')||`<div class="empty">${ready?'No grades yet. Add one above.':'Loading your grades…'}</div>`;
+ const left=GRADES.filter(n=>!grades.some(g=>String(g.name).toUpperCase()===n));$('gsugbox').hidden=!ready||!left.length;$('gsugs').innerHTML=left.map(n=>`<button type="button">${n}</button>`).join('')};
+let want='';
+const when=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+let view='stock';
+const listProds=()=>{const q=digits($('q').value).toLowerCase(),n=prods.filter(p=>p.sold).length,cnt={stock:prods.length-n,sold:n,all:prods.length};
+ for(const b of $('show').children){b.setAttribute('aria-pressed',!q&&b.dataset.v===view);b.textContent={stock:'In stock',sold:'Sold',all:'All'}[b.dataset.v]+(ready?' ('+cnt[b.dataset.v]+')':'')}
+ const a=prods.filter(p=>!q?view==='all'||!!p.sold===(view==='sold'):p.id.toLowerCase().includes(q)||[p.title&&'number: '+p.title,p.name,p.length,p.grade&&gtext(String(p.grade))].join(' ').toLowerCase().includes(q)).sort((x,y)=>(!q&&view==='sold'?(y.sold||0)-(x.sold||0):(y.at||0)-(x.at||0)));
+ $('plist').innerHTML=a.slice(0,shown).map(p=>`<div class="item${p.sold?' isold':''}"><div><b>${p.title?'Number: <bdi>'+esc(p.title)+'</bdi>':esc(p.id)}</b><small>${p.title?esc(p.id)+', ':''}<bdi>${esc(p.name)}</bdi>, ${p.length?'<bdi>'+esc(p.length)+'</bdi>, ':''}${p.grade?'<bdi>'+esc(gtext(String(p.grade)))+'</bdi>, ':''}${esc(when(p.at))}</small>${p.sold?`<br><small class="tag">Sold ${esc(when(p.sold))}</small>`:''}</div><div class="q">${esc(fmt(+p.qty||0))} ${esc(p.unit)}</div><div class="acts" data-id="${esc(p.id)}"><button data-a="sold">${p.sold?'Not sold':'Sold'}</button><button data-a="print">Print</button><button data-a="edit">Edit</button><button data-a="del" class="del">Delete</button></div></div>`).join('')
+  ||`<div class="empty">${!ready?'Loading your products…':q?'No product matches that.':view==='sold'?'Nothing sold yet. Press Sold on a product and it moves here.':prods.length&&view==='stock'?'Everything is sold.':'No products yet. Each label you save shows up here.'}</div>`;
+ $('more').hidden=a.length<=shown};
+const listTypes=()=>{$('tlist').innerHTML=types.map(t=>{const mine=prods.filter(p=>p.typeId===t.id&&!p.sold),sum={};mine.forEach(p=>sum[p.unit]=(sum[p.unit]||0)+(+p.qty||0));
+  return `<div class="item"><div><b dir="auto" style="text-align:left">${esc(t.name)}</b><small>Code ${esc(t.code)}, ${mine.length} in stock</small></div><div class="q">${esc(Object.entries(sum).map(([u,n])=>fmt(n)+' '+u).join(' + '))}</div><div class="acts" data-id="${esc(t.id)}"><button data-a="label">New label</button><button data-a="edit">Edit</button><button data-a="del" class="del">Delete</button></div></div>`}).join('')
+  ||`<div class="empty">${ready?'No wood types yet. Add one above.':'Loading your wood types…'}</div>`;
+ const left=WOODS.filter(w=>!types.some(t=>t.code===w[1]||t.name.toLowerCase()===w[0].toLowerCase()));$('sugbox').hidden=!ready||!left.length;
+ $('sugs').innerHTML=left.map(w=>`<button type="button" data-c="${w[1]}">${w[0]}</button>`).join('')};
+const fillNames=()=>{$('names').innerHTML=[...new Set(prods.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>p.title).filter(Boolean))].slice(0,40).map(n=>`<option value="${esc(n)}"></option>`).join('')};
+const changed=()=>{fillNames();types.sort((a,b)=>String(a.name).localeCompare(b.name));lens.sort((a,b)=>String(a.name||'').localeCompare(b.name||'')||(mm(a)||0)-(mm(b)||0));grades.sort((a,b)=>String(a.name).localeCompare(b.name));fillTypes();fillLens();fillGrades();listGrades();$('gsave').disabled=!ready;refreshNum();listProds();listTypes();listLens();$('lsave').disabled=!ready;$('save').disabled=busy||!ready||!types.length&&!edit;$('tsave').disabled=!ready;preview()};
+
+/* label form */
+const reset=()=>{edit=null;$('ftitle').textContent='New label';$('save').textContent='Save and print';$('cancel').hidden=true;$('type').disabled=false;$('meters').value=$('title').value='';fillLens();fillGrades();refreshNum();preview()};
+$('cancel').onclick=()=>{reset();say('msg','')};
+$('form').onsubmit=async e=>{e.preventDefault();if(busy||!ready)return;const t=cur(),m=parse($('meters').value);let num=edit?edit.id:nextNum(t);
+ if(!t&&!edit)return say('msg','Add a wood type first.',true);
+ if(!titleVal()){say('msg','Type the number first.',true);return $('title').focus()}
+ if(!(m>0)){say('msg','Type the square meters as a number, like 25 or 12.5 (1200, not 1,200).',true);return $('meters').focus()}
+ busy=true;$('save').disabled=true;say('msg','Saving…');
+ try{
+ if(db&&!edit)while((await db.doc('products/'+num).get()).exists)num=t.code+'-'+String(+num.slice(t.code.length+1)+1).padStart(4,'0');
+ const p=edit?{...edit,qty:m,unit:'m²',length:$('len').value,grade:$('grade').value,title:titleVal()}:{id:num,typeId:t.id,name:t.name,qty:m,unit:'m²',length:$('len').value,grade:$('grade').value,title:titleVal(),at:Date.now()},was=edit;
+  await put('products',num,bare(p));
+  const k=!edit&&num.startsWith(t.code+'-')&&/^\d+$/.test(num.slice(t.code.length+1))?+num.slice(t.code.length+1):0;
+  if(k>=(+t.next||1))try{await put('types',t.id,{...bare(t),next:k+1})}catch{}
+  if(!prods.some(x=>x.id===num))prods.push(p);
+  busy=false;reset();changed();await print(p,'msg',was?'Changes saved. ':'Saved. ')
+ }catch(x){say('msg',failed(x),true)}
+ busy=false;$('save').disabled=false};
+const KEEP=[];
+try{const o=JSON.parse(localStorage.veneer||'{}');KEEP.forEach(k=>{if([...$(k).options].some(x=>x.value===o[k]))$(k).value=o[k]});want=o.type||'';wantLen=o.len||'';wantG=o.grade||''}catch{}
+const remember=()=>{try{localStorage.veneer=JSON.stringify({type:$('type').value,len:wantLen,grade:wantG,...Object.fromEntries(KEEP.map(k=>[k,$(k).value]))})}catch{}};
+$('form').oninput=e=>{if(!busy&&!$('msg').querySelector('button'))say('msg','');if(e.target.id==='type')refreshNum();if(e.target.id==='len'){if(edit)editLen=e.target.value;else wantLen=e.target.value}if(e.target.id==='grade'){if(edit)editG=e.target.value;else wantG=e.target.value}remember();preview()};
+$('gotypes').onclick=()=>location.hash='types';
+
+/* delete asks once more on the same button */
+const sure=b=>{if(b.dataset.s)return true;b.dataset.s=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='Delete'}},3500);return false};
+$('plist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const p=prods.find(x=>x.id===b.parentNode.dataset.id);if(!p)return;
+ if(b.dataset.a==='print')return print(p,'pmsg');
+ if(b.dataset.a==='sold'){b.disabled=true;const {sold,...rest}=bare(p);try{await put('products',p.id,sold?rest:{...rest,sold:Date.now()});say('pmsg',sold?p.id+' is back in stock.':p.id+' marked as sold. To undo, open Sold and press Not sold.')}catch(x){b.disabled=false;say('pmsg',failed(x),true)}return}
+ if(b.dataset.a==='edit'){edit=p;$('ftitle').textContent='Edit '+p.id;$('save').textContent='Save and print again';$('cancel').hidden=false;if(types.some(t=>t.id===p.typeId))$('type').value=p.typeId;$('num').value=p.id;$('type').disabled=true;$('meters').value=p.qty;$('title').value=p.title||'';editLen=p.length||'';editG=p.grade||'';fillLens();fillGrades();$('save').disabled=false;say('msg','');location.hash='label';return preview()}
+ if(sure(b))try{await drop('products',p.id);if(edit?.id===p.id)reset();say('pmsg',p.id+' deleted.')}catch(x){say('pmsg',failed(x),true)}};
+$('show').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;$('q').value='';shown=60;listProds()};
+$('q').oninput=()=>{shown=60;listProds()};$('more').onclick=()=>{shown+=60;listProds()};
+
+/* wood types */
+const treset=()=>{tedit=null;codeTouched=false;$('tname').value=$('tcode').value='';$('tsave').textContent='Add type';$('ttitle').textContent='Wood types';$('tcancel').hidden=true};
+$('tcancel').onclick=()=>{treset();say('tmsg','')};
+$('tname').oninput=()=>{if(codeTouched||tedit)return;const n=$('tname').value;let c=n.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);const has=x=>types.some(t=>t.code===x);if(n.trim()&&(c.length<2||has(c))){const b=c.length<2?'W':c;let i=1;while(has(b+i)||(b+i).length<2)i++;c=b+i}$('tcode').value=c};
+$('tcode').oninput=()=>{codeTouched=true;$('tcode').value=$('tcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'')};
+const addType=async(name,code)=>{
+ if(!name)return say('tmsg','Type the wood name.',true);if(!/^[A-Z0-9]{2,5}$/.test(code))return say('tmsg','Short code: 2 to 5 English letters or numbers.',true);
+ const o=types.find(t=>t.id!==tedit?.id&&(t.code===code||t.name.toLowerCase()===name.toLowerCase()));if(o)return say('tmsg',`${o.name} (${o.code}) already uses that name or code.`,true);
+ const id=tedit?.id||'t'+Date.now().toString(36),v={...(tedit?bare(tedit):{}),name,code};if(tedit&&tedit.code!==code)v.next=1;
+ try{await put('types',id,v);say('tmsg',name+(tedit?' updated.':' added.'));treset()}catch(x){say('tmsg',failed(x),true)}};
+$('tform').onsubmit=e=>{e.preventDefault();if(ready)addType($('tname').value.trim(),$('tcode').value)};
+$('sugs').onclick=e=>{const w=WOODS.find(w=>w[1]===e.target.dataset.c);if(w){treset();addType(...w)}};
+$('tlist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const t=types.find(x=>x.id===b.parentNode.dataset.id);if(!t)return;
+ if(b.dataset.a==='label'){reset();$('type').value=t.id;refreshNum();remember();preview();location.hash='label';return}
+ if(b.dataset.a==='edit'){tedit=t;$('tname').value=t.name;$('tcode').value=t.code;$('tsave').textContent='Save';$('ttitle').textContent='Edit '+t.name;$('tcancel').hidden=false;say('tmsg','');scrollTo(0,0);return $('tname').focus()}
+ if(sure(b))try{await drop('types',t.id);if(tedit?.id===t.id)treset();say('tmsg',t.name+' deleted. Its saved products stay.')}catch(x){say('tmsg',failed(x),true)}};
+
+/* lengths */
+const addLen=async l=>{
+ if(!l.name&&!l.value)return say('lmsg','Type a name, like Panel size.',true);
+ if(lens.some(x=>ltext(x).toLowerCase()===ltext(l).toLowerCase()))return say('lmsg',ltext(l)+' is already in the list.',true);
+ try{await put('lengths','l'+Date.now().toString(36),l);say('lmsg',ltext(l)+' added.');$('lname').value=$('lval').value=''}catch(x){say('lmsg',failed(x),true)}};
+$('lform').onsubmit=e=>{e.preventDefault();if(!ready)return;const l={name:$('lname').value.trim()},v=$('lval').value.trim();
+ if(v){l.value=parse(v);l.unit=$('lunit').value;if(!(l.value>0)){say('lmsg','Type the measure as a number, like 2.5, or leave it empty.',true);return $('lval').focus()}}
+ addLen(l)};
+$('lsugs').onclick=e=>{const b=e.target.closest('button');if(b)addLen({name:b.textContent})};
+$('llist').onclick=async e=>{const b=e.target.closest('button'),l=b&&lens.find(x=>x.id===b.parentNode.dataset.id);
+ if(l&&sure(b))try{await drop('lengths',l.id);say('lmsg',ltext(l)+' deleted. Saved products keep it.')}catch(x){say('lmsg',failed(x),true)}};
+
+/* grades */
+const addGrade=async n=>{if(!n)return say('gmsg','Type the grade, like A.',true);
+ if(grades.some(g=>gtext(String(g.name)).toLowerCase()===gtext(n).toLowerCase()))return say('gmsg',gtext(n)+' is already in the list.',true);
+ try{await put('grades','g'+Date.now().toString(36),{name:n});say('gmsg',gtext(n)+' added.');$('gname').value=''}catch(x){say('gmsg',failed(x),true)}};
+$('gform').onsubmit=e=>{e.preventDefault();if(ready)addGrade($('gname').value.trim())};
+$('gsugs').onclick=e=>{const b=e.target.closest('button');if(b)addGrade(b.textContent)};
+$('glist').onclick=async e=>{const b=e.target.closest('button'),g=b&&grades.find(x=>x.id===b.parentNode.dataset.id);
+ if(g&&sure(b))try{await drop('grades',g.id);say('gmsg',gtext(String(g.name))+' deleted. Saved products keep it.')}catch(x){say('gmsg',failed(x),true)}};
+
+/* views */
+const route=()=>{const v=['label','products','types'].includes(location.hash.slice(1))?location.hash.slice(1):'label';
+ for(const k of['label','products','types'])$('v-'+k).hidden=k!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='products'&&matchMedia('(hover:hover)').matches)$('q').focus()};
+addEventListener('hashchange',route);
+
+/* keep a half-typed form when the page updates */
+const hot=window.claude?.hot,F2=['meters','title','copies','tname','tcode','lname','lval','gname'];
+hot?.snapshot?.(()=>({v:Object.fromEntries(F2.map(k=>[k,$(k).value])),type:$('type').value,e:!!(edit||tedit)}));
+const restore=d=>{if(!d?.v||d.e)return;F2.forEach(k=>$(k).value=d.v[k]??'');want=d.type||want;changed()};
+hot?.ready?hot.ready(restore):restore(hot?.data);
+
+route();changed();Promise.all([LOGO.black.decode()]).then(preview,()=>{});document.fonts?.load(`700 20px ${F}`).then(preview);
+const note=t=>{$('note').textContent=t;$('note').hidden=!t};
+(async()=>{const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+ const timer=setTimeout(()=>note('Your saved data is taking long to load. Check your internet.'),10000);
+ use('downloads').then(x=>dl=x);use('desktop').then(useDesk);db=await use('db');
+ if(!db){clearTimeout(timer);ready=true;note('Saving is off in this view. Sign in to Claude to keep your products.');return changed()}
+ const got={types:0,products:0,lengths:0,grades:0};
+ const sub=(c,f)=>db.collection(c).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(!s.metadata.fromCache)got[c]=1;if(got.types&&got.products&&got.lengths&&got.grades&&!ready){ready=true;clearTimeout(timer);note('')}changed()},()=>{clearTimeout(timer);ready=false;note('The connection to your saved data was lost. Reload the page.');changed()});
+ startMac();db.doc('settings/station').onSnapshot(s=>{const d=s.data()||{};station={on:!!d.on};$('via').hidden=!d.on||!!desk?.window?.print;$('via').textContent='Prints by itself on your Mac: '+String(d.printer||'').replace(/_/g,' ')},()=>{});
+ sub('types',a=>types=a.filter(t=>t.name&&t.code));sub('products',a=>prods=a);sub('grades',a=>grades=a.filter(g=>g.name));sub('lengths',a=>lens=a.filter(l=>l.name||+l.value>0));
+})();
+}</script>
+</body></html>
