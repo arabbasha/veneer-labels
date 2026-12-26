@@ -13,11 +13,11 @@
 {const q=new URLSearchParams(location.search).get('k')||'';let code=q;try{if(q)localStorage.shopCode=q;else code=localStorage.shopCode||''}catch{}
 const sb=supabase.createClient('https://yuoexgtjugiqclfnmkqd.supabase.co','sb_publishable_9k2BdABE0KBJyWgB79GJlg_h-oUVXLq',{global:{headers:{'x-shop-code':code}},auth:{persistSession:false,autoRefreshToken:false}});
 let room=null;const ring=()=>room?.send({type:'broadcast',event:'changed',payload:{}});
-const L=[],meta={fromCache:false};let C={},writes=0,loaded=false,open;const opened=new Promise(r=>open=r),$=i=>document.getElementById(i);
+const L=[],meta={fromCache:false};let C={},writes=0,loaded=false,shown='',open;const opened=new Promise(r=>open=r),$=i=>document.getElementById(i);
 const fire=()=>loaded&&L.forEach(f=>f()),ok=r=>{if(r.error)throw r.error;return r.data};
 const load=async()=>{for(;;){const w=writes,N={};for(let i=0;;i+=1000){const a=ok(await sb.from('docs').select('path,data').order('path').range(i,i+999));for(const r of a)if(r.data)N[r.path]=r.data;if(a.length<1000)break}
- if(w===writes){C=N;loaded=true;fire();return}}};
-const keep=(p,v)=>{writes++;if(v)C[p]=v;else delete C[p];fire();ring()};
+ if(w===writes){const t=JSON.stringify(Object.entries(N));if(t!==shown||!loaded){shown=t;C=N;loaded=true;fire()}return}}};
+const keep=(p,v)=>{writes++;shown='';if(v)C[p]=v;else delete C[p];fire();ring()};
 const snap=p=>({id:p.split('/')[1],exists:p in C,data:()=>C[p],metadata:meta});
 const watch=g=>n=>{const f=()=>n(g());L.push(f);if(loaded)setTimeout(f);return()=>L.splice(L.indexOf(f),1)};
 const doc=p=>({get:async()=>snap(p),onSnapshot:watch(()=>snap(p)),
