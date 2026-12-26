@@ -1,22 +1,67 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#070b0f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veneer labels"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffc83d"><meta name="apple-mobile-web-app-title" content="Veneer labels"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Veneer barcode labels</title>
 <meta name="claude:search" content="A barcode label maker for wood veneer stock. Pick a wood type, enter a number and the square meters, and it gives the product a number and makes a printable PDF label with a logo and a Code 128 barcode. Has a searchable list of saved products to reprint or mark as sold and an add menu for wood types, lengths and grades. Bright and friendly, with large high-contrast text that is easy to read and a big label preview on wood grain. Also: inventory label app, product barcode generator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+Bhaijaan+2:wght@600;700&family=Cairo:wght@500;700&display=swap">
 <!-- digits only, so every zero is plain; letters come from the next font in the list -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&text=0123456789&display=swap">
-<script>/* file version: keeps data in this browser and uses the browser's own print window */
-window.claude={use:async n=>{
- if(n==='desktop')return{window:{print:async()=>{window.print();return true}}};
- if(n!=='db')return null;
- const K='veneerData',L=[],meta={fromCache:false},all=()=>JSON.parse(localStorage.getItem(K)||'{}'),put=d=>{localStorage.setItem(K,JSON.stringify(d));L.forEach(f=>f())};
- const snap=p=>{const d=all();return{id:p.split('/')[1],exists:p in d,data:()=>d[p],metadata:meta}};
- const watch=g=>n=>{const f=()=>n(g());L.push(f);setTimeout(f);return()=>L.splice(L.indexOf(f),1)};
- addEventListener('storage',()=>L.forEach(f=>f()));
- return{doc:p=>({get:async()=>snap(p),set:async v=>{const d=all();d[p]=v;put(d)},delete:async()=>{const d=all();delete d[p];put(d)},onSnapshot:watch(()=>snap(p))}),
-  collection:c=>({onSnapshot:watch(()=>({docs:Object.keys(all()).filter(k=>k.startsWith(c+'/')).map(snap),metadata:meta}))})}}};
+<script src="supabase.js"></script>
+<script>/* one shared list for every signed-in device. The key below is made to be public: the database itself only answers allowed logins */
+{const sb=supabase.createClient('https://yuoexgtjugiqclfnmkqd.supabase.co','sb_publishable_9k2BdABE0KBJyWgB79GJlg_h-oUVXLq');
+const L=[],meta={fromCache:false};let C={},writes=0,loaded=false,open;const opened=new Promise(r=>open=r),$=i=>document.getElementById(i);
+const fire=()=>loaded&&L.forEach(f=>f()),ok=r=>{if(r.error)throw r.error;return r.data};
+const load=async()=>{for(;;){const w=writes,N={};for(let i=0;;i+=1000){const a=ok(await sb.from('docs').select('path,data').order('path').range(i,i+999));for(const r of a)if(r.data)N[r.path]=r.data;if(a.length<1000)break}
+ if(w===writes){C=N;loaded=true;fire();return}}};
+const keep=(p,v)=>{writes++;if(v)C[p]=v;else delete C[p];fire()};
+const snap=p=>({id:p.split('/')[1],exists:p in C,data:()=>C[p],metadata:meta});
+const watch=g=>n=>{const f=()=>n(g());L.push(f);if(loaded)setTimeout(f);return()=>L.splice(L.indexOf(f),1)};
+const doc=p=>({get:async()=>snap(p),onSnapshot:watch(()=>snap(p)),
+ set:async v=>{ok(await sb.from('docs').upsert({path:p,data:v}));keep(p,v)},
+ delete:async()=>{ok(await sb.from('docs').update({data:null}).eq('path',p));keep(p,null)},
+ /* false when another device already took this number */
+ create:async v=>{const r=await sb.from('docs').insert({path:p,data:v});if(r.error){if(r.error.code!=='23505')throw r.error;if(!ok(await sb.from('docs').update({data:v}).eq('path',p).is('data',null).select('path')).length)return false}keep(p,v);return true}});
+const db={doc,collection:c=>({onSnapshot:watch(()=>({docs:Object.keys(C).filter(k=>k.startsWith(c+'/')).map(snap),metadata:meta}))})};
+window.nextFree=n=>n.replace(/\d+$/,d=>String(+d+1).padStart(d.length,'0'));
+
+/* move what this browser saved before syncing existed */
+const bring=async()=>{let old;try{old=JSON.parse(localStorage.veneerData||'null')}catch{}if(!old||!Object.keys(old).length)return;
+ const map={},same=(c,f)=>Object.keys(C).find(k=>k.startsWith(c+'/')&&f(C[k])),low=x=>String(x??'').toLowerCase(),moved=[];let n=0;
+ for(const [k,v] of Object.entries(old)){const [c,id]=k.split('/');
+  if(c==='types'){const h=same(c,x=>x.code===v.code||low(x.name)===low(v.name));map[id]=h?h.split('/')[1]:id;if(!h&&await doc(k).create(v))n++}
+  if(c==='lengths'&&!same(c,x=>low(x.name)===low(v.name)&&x.value===v.value&&x.unit===v.unit)&&await doc(k).create(v))n++;
+  if(c==='grades'&&!same(c,x=>low(x.name)===low(v.name))&&await doc(k).create(v))n++}
+ for(const [k,v] of Object.entries(old))if(k.startsWith('products/')){if(same('products',x=>x.at===v.at&&x.title===v.title))continue;
+  const was=k.slice(9),d={...v,typeId:map[v.typeId]||v.typeId};let id=was;while(!await doc('products/'+id).create(d))id=nextFree(id);n++;if(id!==was)moved.push(`${was} is now ${id}`)}
+ localStorage.veneerDataMoved=localStorage.veneerData;localStorage.removeItem('veneerData');
+ if(n)setTimeout(()=>{$('note').hidden=false;$('note').textContent='What you added on this device before is now in the shared list.'+(moved.length?' Some numbers were used on another device: '+moved.join(', ')+'. Print new labels for these.':'')},800)};
+
+/* login */
+let mode='in',busy=false;
+const tell=(t,bad)=>{$('lgmsg').textContent=t;$('lgmsg').className='msg'+(bad?' bad':'')};
+const look=m=>{mode=m;$('login').hidden=false;$('lgt').textContent={in:'Sign in',up:'Make your login',new:'Choose a new password'}[m];$('lgb').textContent={in:'Sign in',up:'Make login',new:'Save password'}[m];$('lgs').textContent=m==='up'?'I already have a login':'First time? Make your login';
+ $('lgs').hidden=m==='new';$('lgf').hidden=m!=='in';$('lge').parentNode.hidden=m==='new';$('lgp').autocomplete=m==='in'?'current-password':'new-password'};
+const words=e=>/invalid login/i.test(e.message)?'Wrong email or password.':/not confirmed/i.test(e.message)?'Open the email we sent you and tap the link first.':/rate|too many|seconds/i.test(e.message)?'Too many tries. Wait a while, then try again.':/password/i.test(e.message)?e.message:/fetch|network/i.test(e.message)?'No connection. Check your internet and try again.':e.message;
+let inside=false;
+const enter=async s=>{if(inside)return;inside=true;try{
+  if(!ok(await sb.rpc('can_use'))){await sb.auth.signOut();look('in');inside=false;return tell('This email is not allowed to open the stock list.',true)}
+  await load();$('login').hidden=true;$('who').textContent='Signed in as '+s.user.email;$('out').hidden=false;open(db);
+  sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},e=>{const r=e.new;if(r?.path)keep(r.path,r.data)}).subscribe(st=>{if(st==='SUBSCRIBED')load().catch(()=>{})});
+  const again=()=>document.hidden||load().catch(()=>{});document.addEventListener('visibilitychange',again);addEventListener('online',again);setInterval(again,30000);
+  bring().catch(()=>{})
+ }catch(e){inside=false;look('in');tell(words(e),true);addEventListener('online',()=>enter(s),{once:true})}};
+document.addEventListener('DOMContentLoaded',()=>{
+ $('lgform').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('lgb').disabled=true;tell('One moment…');const email=$('lge').value.trim(),password=$('lgp').value,back=location.origin+location.pathname;
+  try{if(mode==='in'){ok(await sb.auth.signInWithPassword({email,password}));tell('Opening your list…')}
+   else if(mode==='up'){const d=ok(await sb.auth.signUp({email,password,options:{emailRedirectTo:back}}));if(!d.session){look('in');tell('Check your email and tap the link. Then sign in here.')}}
+   else{ok(await sb.auth.updateUser({password}));mode='in';tell('Password saved.');const {data}=await sb.auth.getSession();if(data.session)enter(data.session)}
+   $('lgp').value=''}catch(x){tell(words(x),true)}busy=false;$('lgb').disabled=false};
+ $('lgs').onclick=()=>{look(mode==='up'?'in':'up');tell('')};
+ $('lgf').onclick=async()=>{const email=$('lge').value.trim();if(!email)return tell('Type your email first.',true);try{ok(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}));tell('Check your email for a link to choose a new password.')}catch(x){tell(words(x),true)}};
+ $('outb').onclick=async()=>{await sb.auth.signOut();location.reload()};
+ sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')return look('new');if(mode==='new')return;if(s)enter(s);else if(ev==='INITIAL_SESSION')look('in')}))});
+window.claude={use:async n=>n==='db'?opened:n==='desktop'?{window:{print:async()=>{window.print();return true}}}:null}}
 </script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17110b);--ink:light-dark(#1b1009,#fffaf3);--soft:light-dark(#54402f,#e0cdbb);--line:light-dark(#8d7865,#8f7a68);--field:light-dark(#fff,#241a12);--bar:light-dark(#ffc83d,#3b2412);--barink:light-dark(#1b1009,#fff);--go:light-dark(#0b45b8,#9cc4ff);--goink:light-dark(#fff,#06204f);--bad:light-dark(#a81408,#ffb0a4)}
@@ -63,6 +108,13 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
 #cv{display:block;width:100%;height:auto;background:#fff;border-radius:10px;box-shadow:0 3px 0 #0003,0 14px 30px #0005}
 @media(max-width:700px){#v-label{grid-template-columns:1fr;min-height:0}#wood{min-height:230px;padding:8px}#scan{padding:10px}}
 </style>
+<style>#login{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:24px 16px}
+#login form{width:min(100%,420px);display:grid;gap:16px}#login button{min-height:54px}#out{margin-top:56px;padding-top:20px;border-top:1px solid var(--line)}</style>
+<div id="login" hidden><form id="lgform"><h2 id="lgt">Sign in</h2>
+ <div><label for="lge">Email</label><input id="lge" type="email" autocomplete="username" autocapitalize="none" required></div>
+ <div><label for="lgp">Password</label><input id="lgp" type="password" minlength="8" autocomplete="current-password" required></div>
+ <button class="go" id="lgb">Sign in</button><p class="msg" id="lgmsg" role="status"></p>
+ <button type="button" id="lgs">First time? Make your login</button><button type="button" id="lgf">Forgot password</button></form></div>
 <main>
 <section id="v-label">
  <form id="form" autocomplete="off">
@@ -115,6 +167,7 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
  <form id="gform" autocomplete="off"><div><label for="gname">New grade</label><input id="gname" maxlength="16" placeholder="A"></div><button class="go" id="gsave">Add grade</button></form>
  <p class="msg" id="gmsg" role="status"></p>
  <div id="gsugbox"><p class="lab">Quick add</p><div class="row" id="gsugs" style="gap:8px;margin-bottom:24px"></div></div><div id="glist"></div>
+ <div id="out" hidden><p id="who" style="margin:0 0 10px;overflow-wrap:anywhere"></p><button type="button" id="outb">Sign out</button></div>
 </section>
 </main>
 <style>
@@ -319,9 +372,8 @@ $('form').onsubmit=async e=>{e.preventDefault();if(busy||!ready)return;const t=c
  if(!(m>0)){say('msg','Type the square meters as a number, like 25 or 12.5 (1200, not 1,200).',true);return $('meters').focus()}
  busy=true;$('save').disabled=true;say('msg','Saving…');
  try{
- if(db&&!edit)while((await db.doc('products/'+num).get()).exists)num=t.code+'-'+String(+num.slice(t.code.length+1)+1).padStart(4,'0');
  const p=edit?{...edit,qty:m,unit:'m²',length:$('len').value,grade:$('grade').value,title:titleVal()}:{id:num,typeId:t.id,name:t.name,qty:m,unit:'m²',length:$('len').value,grade:$('grade').value,title:titleVal(),at:Date.now()},was=edit;
-  await put('products',num,bare(p));
+  if(edit)await put('products',num,bare(p));else while(!await db.doc('products/'+num).create(bare(p)))p.id=num=nextFree(num);
   const k=!edit&&num.startsWith(t.code+'-')&&/^\d+$/.test(num.slice(t.code.length+1))?+num.slice(t.code.length+1):0;
   if(k>=(+t.next||1))try{await put('types',t.id,{...bare(t),next:k+1})}catch{}
   if(!prods.some(x=>x.id===num))prods.push(p);
@@ -396,7 +448,7 @@ hot?.ready?hot.ready(restore):restore(hot?.data);
 route();changed();Promise.all([LOGO.black.decode()]).then(preview,()=>{});document.fonts?.load(`700 20px ${F}`).then(preview);
 const note=t=>{$('note').textContent=t;$('note').hidden=!t};
 (async()=>{const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
- const timer=setTimeout(()=>note('Your saved data is taking long to load. Check your internet.'),10000);
+ const timer=setTimeout(()=>$('login').hidden&&note('Your saved data is taking long to load. Check your internet.'),10000);
  use('downloads').then(x=>dl=x);use('desktop').then(useDesk);db=await use('db');
  if(!db){clearTimeout(timer);ready=true;note('Saving is off in this view. Sign in to Claude to keep your products.');return changed()}
  const got={types:0,products:0,lengths:0,grades:0};
