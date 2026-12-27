@@ -11,7 +11,7 @@
 <script>/* one shared list for every device that has opened the private link (?k=...). The key below is made to be public:
    the database only answers when the private code comes with the request, and that code is not in this file */
 {const q=new URLSearchParams(location.search).get('k')||'';let code=q;try{if(q)localStorage.shopCode=q;else code=localStorage.shopCode||''}catch{}
-const sb=supabase.createClient('https://yuoexgtjugiqclfnmkqd.supabase.co','sb_publishable_9k2BdABE0KBJyWgB79GJlg_h-oUVXLq',{global:{headers:{'x-shop-code':code}},auth:{persistSession:false,autoRefreshToken:false}});
+const sb=supabase.createClient('https://yuoexgtjugiqclfnmkqd.supabase.co','sb_publishable_9k2BdABE0KBJyWgB79GJlg_h-oUVXLq',{global:{headers:{'x-shop-code':code},fetch:(u,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}},auth:{persistSession:false,autoRefreshToken:false}});
 let room=null;const ring=()=>room?.send({type:'broadcast',event:'changed',payload:{}});
 const L=[],meta={fromCache:false};let C={},writes=0,loaded=false,shown='',open;const opened=new Promise(r=>open=r),$=i=>document.getElementById(i);
 const fire=()=>loaded&&L.forEach(f=>f()),ok=r=>{if(r.error)throw r.error;return r.data};
@@ -24,7 +24,9 @@ const doc=p=>({get:async()=>snap(p),onSnapshot:watch(()=>snap(p)),
  set:async v=>{ok(await sb.from('docs').upsert({path:p,data:v}));keep(p,v)},
  delete:async()=>{ok(await sb.from('docs').update({data:null}).eq('path',p));keep(p,null)},
  /* false when another device already took this number */
- create:async v=>{const r=await sb.from('docs').insert({path:p,data:v});if(r.error){if(r.error.code!=='23505')throw r.error;if(!ok(await sb.from('docs').update({data:v}).eq('path',p).is('data',null).select('path')).length)return false}keep(p,v);return true}});
+ create:async v=>{let r;for(let i=0;i<3;i++){r=await sb.from('docs').insert({path:p,data:v});if(!r.error||r.error.code)break}
+  /* a retry can find its own first try already there */
+  if(r.error){if(r.error.code!=='23505')throw r.error;await load();if(v.at&&C[p]?.at===v.at&&C[p].title===v.title){keep(p,v);return true}if(!ok(await sb.from('docs').update({data:v}).eq('path',p).is('data',null).select('path')).length)return false}keep(p,v);return true}});
 const db={doc,collection:c=>({onSnapshot:watch(()=>({docs:Object.keys(C).filter(k=>k.startsWith(c+'/')).map(snap),metadata:meta}))})};
 window.nextFree=n=>n.replace(/\d+$/,d=>String(+d+1).padStart(d.length,'0'));
 
@@ -54,7 +56,7 @@ const enter=async()=>{if(!code)return stop('This list is private. Open the full 
 document.addEventListener('DOMContentLoaded',()=>{enter();
  $('lgagain').onclick=()=>location.reload();addEventListener('online',()=>{if(!loaded)location.reload()});
  $('lgcode').onsubmit=e=>{e.preventDefault();const v=$('lgc').value.trim();if(v)location.search='?k='+encodeURIComponent(v.includes('k=')?v.split('k=')[1].split(/[&#]/)[0]:v)}});
-window.claude={use:async n=>n==='db'?opened:n==='desktop'?{window:{print:async()=>{window.print();return true}}}:null}}
+window.claude={use:async n=>n==='db'?opened:n==='desktop'&&!(/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?{window:{print:async()=>{window.print();return true}}}:null}}
 </script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17110b);--ink:light-dark(#1b1009,#fffaf3);--soft:light-dark(#54402f,#e0cdbb);--line:light-dark(#8d7865,#8f7a68);--field:light-dark(#fff,#241a12);--bar:light-dark(#ffc83d,#3b2412);--barink:light-dark(#1b1009,#fff);--go:light-dark(#0b45b8,#9cc4ff);--goink:light-dark(#fff,#06204f);--bad:light-dark(#a81408,#ffb0a4)}
@@ -106,6 +108,9 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
 <div id="login" hidden><div style="width:min(100%,420px);display:grid;gap:16px"><h2>Veneer labels</h2><p id="lgmsg" role="status" style="margin:0;font-size:21px"></p>
  <form id="lgcode" hidden><label for="lgc">Code</label><input id="lgc" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="go">Open</button></form>
  <button type="button" class="go" id="lgagain" hidden>Try again</button></div></div>
+<style>#done{width:min(calc(100% - 24px),440px);border:0;border-radius:22px;padding:26px 20px 20px;background:var(--bg);color:var(--ink)}#done::backdrop{background:#0009}
+#done[open]{display:grid;gap:14px}#done h2{margin:0;font-size:32px}#done p{margin:0;font-size:21px;line-height:1.4}#done button{min-height:60px;width:100%;font-size:22px}</style>
+<dialog id="done" aria-labelledby="dtitle"><h2 id="dtitle"></h2><p id="dmsg" role="status"></p><button type="button" class="go" id="dprint">Print label</button><button type="button" id="dclose">Close</button></dialog>
 <main>
 <section id="v-label">
  <form id="form" autocomplete="off">
@@ -182,8 +187,8 @@ button,a,select,input{touch-action:manipulation;-webkit-tap-highlight-color:tran
 }
 </style>
 <div id="sheet"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="jsbarcode.js"></script>
+<script src="jspdf.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const WOODS=[['Oak','OAK'],['Walnut','WAL'],['Beech','BEE'],['Ash','ASH'],['Mahogany','MAH'],['Sapele','SAP'],['Teak','TEA'],['Maple','MAP'],['Cherry','CHE'],['Wenge','WEN']];
@@ -245,16 +250,22 @@ const fillSheet=async it=>{const {W,H,n,img,B}=layout(it),b=B.map(r=>`<rect x="$
  const i=new Image();i.src=img;await i.decode()};
 const say=(i,t,bad)=>{$(i).textContent=t;$(i).className='msg'+(bad?' bad':'')};
 const print=async(p,box,pre='')=>{const it={name:p.name,qty:fmt(p.qty),unit:p.unit,num:p.id,length:p.length||'',grade:p.grade||'',title:p.title||'',copies:parseInt($('copies').value)||1};
- try{await Promise.all([document.fonts.load(`700 20px ${F}`,p.name),LOGO.black.decode()])}catch{}
+ try{await Promise.race([Promise.all([document.fonts.load(`700 20px ${F}`,p.name),LOGO.black.decode()]),new Promise(r=>setTimeout(r,1500))])}catch{}
  if(auto.on){say(box,pre+'Printing…');try{await printHere(it);return say(box,pre+`Label ${p.id} was sent to the printer.`)}catch(e){return say(box,pre+'The printer did not take the label: '+(e?.message||e),true)}}
  if(!desk?.window?.print&&station.on&&db)return sendJob(it,box,pre);
  if(desk?.window?.print){try{await fillSheet(it);say(box,pre+'Opening the printer window…');await desk.window.print();return say(box,pre+`Print window opened for ${p.id}. You can print it again from Products.`)}
   catch(e){if(/^(EBUSY|ENOTSUP|ECANCELED)/.test(e?.message))return say(box,pre+'The printer window did not open. Press Print next to it in Products.',true)}}
  return share(it,box,pre)};
+let label=null;
+const send=async tapped=>{const {file,num}=label,m=t=>$('dmsg').textContent=t;
+ if(!navigator.canShare?.({files:[file]})){if(!tapped)return;const u=URL.createObjectURL(file);if(!window.open(u,'_blank'))location.href=u;return}
+ try{await navigator.share({files:[file]});$('done').close()}
+ catch(e){if(tapped&&e?.name!=='AbortError')m('The print menu did not open. Close this page fully, open it again, then press Print next to '+num+' in Products.')}};
 const share=async(it,box,pre)=>{
- if(!dl)return say(box,pre+'This view can\'t make files. Open the app in a normal browser while signed in.',true);
- try{await dl.save({filename:it.num+'.pdf',data:makePdf(it)});say(box,pre+howTo(it.num+'.pdf'))}
- catch(e){say(box,pre+(e?.code==='declined'?'The label file was not saved. Press Print in Products to get it.':'The label file could not be made. Try Print again.'),e?.code!=='declined')}};
+ try{label={num:it.num,file:new File([makePdf(it,false)],it.num+'.pdf',{type:'application/pdf'})}}catch{return say(box,pre+'The label could not be made. Try Print again.',true)}
+ $('dtitle').textContent=pre?it.num+' is saved':it.num;$('dmsg').textContent='Tap Print label. In the menu that opens, scroll down and tap Print.';
+ say(box,pre+it.num+' is in Products. You can print it again from there.');if(!$('done').open)$('done').showModal();send(false)};
+$('dprint').onclick=()=>send(true);$('dclose').onclick=()=>$('done').close();
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,MAC=!IOS&&/Mac/.test(navigator.userAgent);
 const howTo=f=>IOS?`In the share menu, tap Print and choose your printer. If you saved ${f} instead, open it, tap Share, then Print.`:MAC?`Open ${f} and press Command+P. Print at 100% size.`:`Open ${f} and the printer window should come up. If not, press Ctrl+P. Print at 100% size.`;
 const offer=st=>{if(st==='opened'||st==='cancelled')return;const open=st==='installed'&&desk.install.open;$('inst').hidden=IOS||!(open||st==='available');$('instb').textContent=open?'Open the installed app':'Install on this computer';
