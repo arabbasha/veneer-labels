@@ -162,6 +162,7 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
  <form id="gform" autocomplete="off"><div><label for="gname">New grade</label><input id="gname" maxlength="16" placeholder="A"></div><button class="go" id="gsave">Add grade</button></form>
  <p class="msg" id="gmsg" role="status"></p>
  <div id="glist"></div>
+<div id="sheet4" hidden><h2 style="margin-top:56px">iPhone printing</h2><label for="sheetsel">Paper size your iPhone shows for the printer</label><select id="sheetsel"><option value="A4">A4 only (HP LaserJet)</option><option value="A6">A6</option></select><p class="hint">Your label is A6 either way.</p></div>
 </section>
 </main>
 <style>
@@ -256,16 +257,19 @@ const print=async(p,box,pre='')=>{const it={name:p.name,qty:fmt(p.qty),unit:p.un
  if(desk?.window?.print){try{await fillSheet(it);say(box,pre+'Opening the printer window…');let up=false;const h=()=>up=true;addEventListener('beforeprint',h);await desk.window.print();await new Promise(r=>setTimeout(r,600));removeEventListener('beforeprint',h);if(!up)return share(it,box,pre);return say(box,pre+`Print window opened for ${p.id}. You can print it again from Products.`)}
   catch(e){if(/^(EBUSY|ENOTSUP|ECANCELED)/.test(e?.message))return say(box,pre+'The printer window did not open. Press Print next to it in Products.',true)}}
  return share(it,box,pre)};
-let label=null;
+let label=null,sheet='A4';try{sheet=localStorage.veneerSheet==='A6'?'A6':'A4'}catch{}
+const a4Pdf=it=>{const {W,H,n,img,B}=layout(it),x=(210-W)/2,d=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'p',compress:true});d.setFillColor(0,0,0);
+ for(let i=0;i<n;i++){if(i)d.addPage('a4','p');d.addImage(img,'PNG',x,0,W,H,'l','FAST');for(const r of B)d.rect(x+r[0],r[1],r[2],r[3],'F')}return d.output('arraybuffer')};
+queueMicrotask(()=>$('sheet4').hidden=!IOS);$('sheetsel').value=sheet;$('sheetsel').onchange=e=>{sheet=e.target.value;try{localStorage.veneerSheet=sheet}catch{}};
 const send=async tapped=>{const {file,num}=label,m=t=>$('dmsg').textContent=t;
  if(!IOS||!navigator.canShare?.({files:[file]})){if(!tapped)return;const u=URL.createObjectURL(file);if(!window.open(u,'_blank'))location.href=u;return}
  try{await navigator.share({files:[file]});$('done').close()}
  catch(e){if(tapped&&e?.name!=='AbortError')m('The print menu did not open. Close this page fully, open it again, then press Print next to '+num+' in Products.')}};
 const share=async(it,box,pre)=>{
- try{label={num:it.num,file:new File([makePdf(it,false)],it.num+'.pdf',{type:'application/pdf'})}}catch{return say(box,pre+'The label could not be made. Try Print again.',true)}
- $('dtitle').textContent=pre?it.num+' is saved':it.num;$('dmsg').textContent=IOS?'Tap Print label. In the menu that opens, scroll down and tap Print.':'Press Print label to open it, then print it from there.';
+ try{label={num:it.num,file:new File([IOS&&sheet==='A4'?a4Pdf(it):makePdf(it,false)],it.num+'.pdf',{type:'application/pdf'})}}catch{return say(box,pre+'The label could not be made. Try Print again.',true)}
+ $('dtitle').textContent=pre?it.num+' is saved':it.num;$('dmsg').textContent=IOS?'Tap Print label. In the menu that opens, scroll down and tap Print.'+(sheet==='A4'?' Keep the paper size on A4, with your A6 sheet in the middle of the tray.':''):'Press Print label to open it, then print it from there.';
  say(box,pre+it.num+' is in Products. You can print it again from there.');if(!$('done').open)$('done').showModal();send(false)};
-const VER='1798364667',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
+const VER='1798366473',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
  if(v===VER||u.searchParams.get('v')===v||busy||edit||$('done').open||$('title').value||$('meters').value)return;u.searchParams.set('v',v);location.replace(u)}catch{}};
 fresh();document.addEventListener('visibilitychange',()=>document.hidden||fresh());
 $('dprint').onclick=()=>send(true);$('dclose').onclick=()=>$('done').close();
