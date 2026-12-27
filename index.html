@@ -117,7 +117,8 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
   <h2 id="ftitle">New label</h2>
   <div id="notypes" hidden><p style="margin:0 0 10px">Add your first wood type, then you can make labels.</p><button type="button" class="go" id="gotypes">Add a wood type</button></div>
   <div><label for="title">Number:</label><input id="title" autocapitalize="characters" autocorrect="off" enterkeyhint="next" maxlength="30" aria-required="true" placeholder="Required" list="names"><datalist id="names"></datalist></div>
-  <div><label for="type">Wood type</label><select id="type"></select></div>
+  <div class="two"><div><label for="type">Wood type</label><select id="type"></select></div>
+  <div><label for="cut">Cut</label><select id="cut"><option value="">No cut</option><option>Quarter</option><option>Crown</option></select></div></div>
   <div class="two"><div><label for="len">Length</label><select id="len"></select><p class="hint" id="nolen">Add lengths in the Add menu and they show up here.</p></div>
   <div><label for="grade">Grade</label><select id="grade"></select><p class="hint" id="nograde">Add grades in the Add menu and they show up here.</p></div></div>
   <div class="two mq"><div><label for="meters">Square meters (m²)</label><input id="meters" inputmode="decimal" enterkeyhint="done" placeholder="0"></div>
@@ -193,7 +194,7 @@ button,a,select,input{touch-action:manipulation;-webkit-tap-highlight-color:tran
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const WOODS=[['Oak','OAK'],['Walnut','WAL'],['Beech','BEE'],['Ash','ASH'],['Mahogany','MAH'],['Sapele','SAP'],['Teak','TEA'],['Maple','MAP'],['Cherry','CHE'],['Wenge','WEN']];
-let db=null,dl=null,desk=null,ready=false,types=[],prods=[],lens=[],wantLen='',editLen='',grades=[],wantG='',editG='',edit=null,tedit=null,shown=60,codeTouched=false,busy=false;
+let db=null,dl=null,desk=null,ready=false,types=[],prods=[],lens=[],wantLen='',editLen='',grades=[],wantG='',editG='',wantC='',edit=null,tedit=null,shown=60,codeTouched=false,busy=false;
 
 /* wood grain picture */
 const grain=(c,w=600,h=600)=>{let s='';const n=Math.round(w/22),cx=w*.46,cy=h*.55;
@@ -225,7 +226,7 @@ const drawLabel=(cv,it,W,H,s,withBars)=>{cv.width=Math.round(W*s);cv.height=Math
  c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#000';c.textBaseline='alphabetic';c.direction='ltr';const p=7,R=W-p,l=it.length,g=it.grade,row=!!(l||g);
  const logo=LOGO.black;if(logo.naturalWidth)c.drawImage(logo,p,p,26,26);
  const put=(t,mm,x,y,w,wt=700)=>{fit(c,t,mm,w,wt);c.fillText(t,x,y)},line=y=>c.fillRect(p,y,W-2*p,.6);
- c.textAlign='left';put(it.name,17,38,25.5,R-38);line(39);
+ c.textAlign='left';if(it.cut){put(it.name,14,38,20,R-38);put(it.cut+' cut',9,38,32,R-38)}else put(it.name,17,38,25.5,R-38);line(39);
  /* with a name the rows sit closer together; older products without one keep the roomier layout */
  const ti=it.title,Y=ti?{q:65.3,qv:81.8,qs:17,a:85,c:90.3,v:101.5,b:105.5}:{q:47.5,qv:67.5,qs:23,a:73,c:81,v:92,b:97};
  if(ti){put('Number:',4.4,p,44.3,60,600);put(ti,11,p,56,W-2*p);line(60)}
@@ -238,7 +239,7 @@ const wh=()=>[105,148];
 const titleVal=()=>digits($('title').value).replace(/\s+/g,' ');
 const okNum=v=>/^[A-Z0-9][A-Z0-9-]{0,13}$/.test(v);
 const preview=()=>{const t=cur(),[W,H]=wh(),m=parse($('meters').value),num=$('num').value;
- drawLabel($('cv'),{name:t?.name||edit?.name||'Wood type',qty:m>0?fmt(m):'0',unit:'m²',num:okNum(num)?num:'',length:$('len').value,grade:$('grade').value,title:titleVal()},W,H,12,true);
+ drawLabel($('cv'),{name:t?.name||edit?.name||'Wood type',qty:m>0?fmt(m):'0',unit:'m²',num:okNum(num)?num:'',length:$('len').value,grade:$('grade').value,cut:$('cut').value,title:titleVal()},W,H,12,true);
  if(!$('wood').querySelector('svg'))$('wood').insertAdjacentHTML('afterbegin',grain('#d99a55'))};
 /* one A6 page per copy, shared by the printer window and the PDF */
 const layout=it=>{const [W,H]=wh(),n=Math.min(100,Math.max(1,parseInt(it.copies)||1)),cv=document.createElement('canvas');drawLabel(cv,it,W,H,16,false);
@@ -250,7 +251,7 @@ const fillSheet=async it=>{const {W,H,n,img,B}=layout(it),b=B.map(r=>`<rect x="$
  $('sheet').innerHTML=`<style>@page{size:${W}mm ${H}mm;margin:0}</style>`+`<svg viewBox="0 0 ${W} ${H}" style="width:${W}mm;height:${H-.05}mm"><image href="${img}" width="${W}" height="${H}"/>${b}</svg>`.repeat(n);
  const i=new Image();i.src=img;await i.decode()};
 const say=(i,t,bad)=>{$(i).textContent=t;$(i).className='msg'+(bad?' bad':'')};
-const print=async(p,box,pre='')=>{const it={name:p.name,qty:fmt(p.qty),unit:p.unit,num:p.id,length:p.length||'',grade:p.grade||'',title:p.title||'',copies:parseInt($('copies').value)||1};
+const print=async(p,box,pre='')=>{const it={name:p.name,qty:fmt(p.qty),unit:p.unit,num:p.id,length:p.length||'',grade:p.grade||'',cut:p.cut||'',title:p.title||'',copies:parseInt($('copies').value)||1};
  try{await Promise.race([Promise.all([document.fonts.load(`700 20px ${F}`,p.name),LOGO.black.decode()]),new Promise(r=>setTimeout(r,1500))])}catch{}
  if(auto.on){say(box,pre+'Printing…');try{await printHere(it);return say(box,pre+`Label ${p.id} was sent to the printer.`)}catch(e){return say(box,pre+'The printer did not take the label: '+(e?.message||e),true)}}
  if(!desk?.window?.print&&station.on&&db)return sendJob(it,box,pre);
@@ -269,7 +270,7 @@ const share=async(it,box,pre)=>{
  try{label={num:it.num,file:new File([IOS&&sheet==='A4'?a4Pdf(it):makePdf(it,false)],it.num+'.pdf',{type:'application/pdf'})}}catch{return say(box,pre+'The label could not be made. Try Print again.',true)}
  $('dtitle').textContent=pre?it.num+' is saved':it.num;$('dmsg').textContent=IOS?'Tap Print label. In the menu that opens, scroll down and tap Print.'+(sheet==='A4'?' Keep the paper size on A4, with your A6 sheet in the middle of the tray.':''):'Press Print label to open it, then print it from there.';
  say(box,pre+it.num+' is in Products. You can print it again from there.');if(!$('done').open)$('done').showModal();send(false)};
-const VER='1798366473',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
+const VER='1798402108',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
  if(v===VER||u.searchParams.get('v')===v||busy||edit||$('done').open||$('title').value||$('meters').value)return;u.searchParams.set('v',v);location.replace(u)}catch{}};
 fresh();document.addEventListener('visibilitychange',()=>document.hidden||fresh());
 $('dprint').onclick=()=>send(true);$('dclose').onclick=()=>$('done').close();
@@ -288,7 +289,7 @@ const printHere=async it=>{await Promise.all([document.fonts.load(`700 20px ${F}
  const f='/tmp/veneer-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.pdf';
  await desk.fs.writeFile(f,new Uint8Array(makePdf(it,false)));
  try{await run('/usr/bin/lp',['-d',auto.printer,'-o','media=A6',f])}finally{desk.fs.rm(f).catch(()=>{})}};
-const clean=j=>({name:String(j.name||'').slice(0,60),qty:String(j.qty||'').slice(0,20),unit:'m²'===j.unit?'m²':'m',num:String(j.num||''),length:String(j.length||'').slice(0,60),grade:String(j.grade||'').slice(0,30),title:String(j.title||'').slice(0,30),copies:j.copies});
+const clean=j=>({name:String(j.name||'').slice(0,60),qty:String(j.qty||'').slice(0,20),unit:'m²'===j.unit?'m²':'m',num:String(j.num||''),length:String(j.length||'').slice(0,60),grade:String(j.grade||'').slice(0,30),cut:['Quarter','Crown'].includes(j.cut)?j.cut:'',title:String(j.title||'').slice(0,30),copies:j.copies});
 const work=async()=>{if(working||!auto.on)return;working=true;
  try{for(;;){const j=jobs.filter(j=>j.status==='waiting'&&!handled.has(j.id)&&Date.now()-j.at<864e5).sort((a,b)=>a.at-b.at)[0];if(!j||!auto.on)break;
   handled.add(j.id);const ref=db.doc('jobs/'+j.id);
@@ -354,8 +355,8 @@ const when=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'sho
 let view='stock';
 const listProds=()=>{const q=digits($('q').value).toLowerCase(),n=prods.filter(p=>p.sold).length,cnt={stock:prods.length-n,sold:n,all:prods.length};
  for(const b of $('show').children){b.setAttribute('aria-pressed',!q&&b.dataset.v===view);b.textContent={stock:'In stock',sold:'Sold',all:'All'}[b.dataset.v]+(ready?' ('+cnt[b.dataset.v]+')':'')}
- const a=prods.filter(p=>!q?view==='all'||!!p.sold===(view==='sold'):p.id.toLowerCase().includes(q)||[p.title&&'number: '+p.title,p.name,p.length,p.grade&&gtext(String(p.grade))].join(' ').toLowerCase().includes(q)).sort((x,y)=>(!q&&view==='sold'?(y.sold||0)-(x.sold||0):(y.at||0)-(x.at||0)));
- $('plist').innerHTML=a.slice(0,shown).map(p=>`<div class="item${p.sold?' isold':''}"><div><b>${p.title?'Number: <bdi>'+esc(p.title)+'</bdi>':esc(p.id)}</b><small>${p.title?esc(p.id)+', ':''}<bdi>${esc(p.name)}</bdi>, ${p.length?'<bdi>'+esc(p.length)+'</bdi>, ':''}${p.grade?'<bdi>'+esc(gtext(String(p.grade)))+'</bdi>, ':''}${esc(when(p.at))}</small>${p.sold?`<br><small class="tag">Sold ${esc(when(p.sold))}</small>`:''}</div><div class="q">${esc(fmt(+p.qty||0))} ${esc(p.unit)}</div><div class="acts" data-id="${esc(p.id)}"><button data-a="sold">${p.sold?'Not sold':'Sold'}</button><button data-a="print">Print</button><button data-a="edit">Edit</button><button data-a="del" class="del">Delete</button></div></div>`).join('')
+ const a=prods.filter(p=>!q?view==='all'||!!p.sold===(view==='sold'):p.id.toLowerCase().includes(q)||[p.title&&'number: '+p.title,p.name,p.length,p.grade&&gtext(String(p.grade)),p.cut&&p.cut+' cut'].join(' ').toLowerCase().includes(q)).sort((x,y)=>(!q&&view==='sold'?(y.sold||0)-(x.sold||0):(y.at||0)-(x.at||0)));
+ $('plist').innerHTML=a.slice(0,shown).map(p=>`<div class="item${p.sold?' isold':''}"><div><b>${p.title?'Number: <bdi>'+esc(p.title)+'</bdi>':esc(p.id)}</b><small>${p.title?esc(p.id)+', ':''}<bdi>${esc(p.name)}</bdi>, ${p.cut?esc(p.cut)+' cut, ':''}${p.length?'<bdi>'+esc(p.length)+'</bdi>, ':''}${p.grade?'<bdi>'+esc(gtext(String(p.grade)))+'</bdi>, ':''}${esc(when(p.at))}</small>${p.sold?`<br><small class="tag">Sold ${esc(when(p.sold))}</small>`:''}</div><div class="q">${esc(fmt(+p.qty||0))} ${esc(p.unit)}</div><div class="acts" data-id="${esc(p.id)}"><button data-a="sold">${p.sold?'Not sold':'Sold'}</button><button data-a="print">Print</button><button data-a="edit">Edit</button><button data-a="del" class="del">Delete</button></div></div>`).join('')
   ||`<div class="empty">${!ready?'Loading your products…':q?'No product matches that.':view==='sold'?'Nothing sold yet. Press Sold on a product and it moves here.':prods.length&&view==='stock'?'Everything is sold.':'No products yet. Each label you save shows up here.'}</div>`;
  $('more').hidden=a.length<=shown};
 const listTypes=()=>{$('tlist').innerHTML=types.map(t=>{const mine=prods.filter(p=>p.typeId===t.id&&!p.sold),sum={};mine.forEach(p=>sum[p.unit]=(sum[p.unit]||0)+(+p.qty||0));
@@ -365,7 +366,7 @@ const fillNames=()=>{$('names').innerHTML=[...new Set(prods.slice().sort((a,b)=>
 const changed=()=>{fillNames();types.sort((a,b)=>String(a.name).localeCompare(b.name));lens.sort((a,b)=>String(a.name||'').localeCompare(b.name||'')||(mm(a)||0)-(mm(b)||0));grades.sort((a,b)=>String(a.name).localeCompare(b.name));fillTypes();fillLens();fillGrades();listGrades();$('gsave').disabled=!ready;refreshNum();listProds();listTypes();listLens();$('lsave').disabled=!ready;$('save').disabled=busy||!ready||!types.length&&!edit;$('tsave').disabled=!ready;preview()};
 
 /* label form */
-const reset=()=>{edit=null;$('ftitle').textContent='New label';$('save').textContent='Save and print';$('cancel').hidden=true;$('type').disabled=false;$('meters').value=$('title').value='';fillLens();fillGrades();refreshNum();preview()};
+const reset=()=>{edit=null;$('cut').value=wantC;$('ftitle').textContent='New label';$('save').textContent='Save and print';$('cancel').hidden=true;$('type').disabled=false;$('meters').value=$('title').value='';fillLens();fillGrades();refreshNum();preview()};
 $('cancel').onclick=()=>{reset();say('msg','')};
 $('form').onsubmit=async e=>{e.preventDefault();if(busy||!ready)return;const t=cur(),m=parse($('meters').value);let num=edit?edit.id:nextNum(t);
  if(!t&&!edit)return say('msg','Add a wood type first.',true);
@@ -373,7 +374,7 @@ $('form').onsubmit=async e=>{e.preventDefault();if(busy||!ready)return;const t=c
  if(!(m>0)){say('msg','Type the square meters as a number, like 25 or 12.5 (1200, not 1,200).',true);return $('meters').focus()}
  busy=true;$('save').disabled=true;say('msg','Saving…');
  try{
- const p=edit?{...edit,qty:m,unit:'m²',length:$('len').value,grade:$('grade').value,title:titleVal()}:{id:num,typeId:t.id,name:t.name,qty:m,unit:'m²',length:$('len').value,grade:$('grade').value,title:titleVal(),at:Date.now()},was=edit;
+ const p=edit?{...edit,qty:m,unit:'m²',length:$('len').value,grade:$('grade').value,cut:$('cut').value,title:titleVal()}:{id:num,typeId:t.id,name:t.name,qty:m,unit:'m²',length:$('len').value,grade:$('grade').value,cut:$('cut').value,title:titleVal(),at:Date.now()},was=edit;
   if(edit)await put('products',num,bare(p));else while(!await db.doc('products/'+num).create(bare(p)))p.id=num=nextFree(num);
   const k=!edit&&num.startsWith(t.code+'-')&&/^\d+$/.test(num.slice(t.code.length+1))?+num.slice(t.code.length+1):0;
   if(k>=(+t.next||1))try{await put('types',t.id,{...bare(t),next:k+1})}catch{}
@@ -382,9 +383,9 @@ $('form').onsubmit=async e=>{e.preventDefault();if(busy||!ready)return;const t=c
  }catch(x){say('msg',failed(x),true)}
  busy=false;$('save').disabled=false};
 const KEEP=[];
-try{const o=JSON.parse(localStorage.veneer||'{}');KEEP.forEach(k=>{if([...$(k).options].some(x=>x.value===o[k]))$(k).value=o[k]});want=o.type||'';wantLen=o.len||'';wantG=o.grade||''}catch{}
-const remember=()=>{try{localStorage.veneer=JSON.stringify({type:$('type').value,len:wantLen,grade:wantG,...Object.fromEntries(KEEP.map(k=>[k,$(k).value]))})}catch{}};
-$('form').oninput=e=>{if(!busy&&!$('msg').querySelector('button'))say('msg','');if(e.target.id==='type')refreshNum();if(e.target.id==='len'){if(edit)editLen=e.target.value;else wantLen=e.target.value}if(e.target.id==='grade'){if(edit)editG=e.target.value;else wantG=e.target.value}remember();preview()};
+try{const o=JSON.parse(localStorage.veneer||'{}');KEEP.forEach(k=>{if([...$(k).options].some(x=>x.value===o[k]))$(k).value=o[k]});want=o.type||'';wantLen=o.len||'';wantG=o.grade||'';$('cut').value=wantC=o.cut||''}catch{}
+const remember=()=>{try{localStorage.veneer=JSON.stringify({type:$('type').value,len:wantLen,grade:wantG,cut:wantC,...Object.fromEntries(KEEP.map(k=>[k,$(k).value]))})}catch{}};
+$('form').oninput=e=>{if(!busy&&!$('msg').querySelector('button'))say('msg','');if(e.target.id==='type')refreshNum();if(e.target.id==='len'){if(edit)editLen=e.target.value;else wantLen=e.target.value}if(e.target.id==='grade'){if(edit)editG=e.target.value;else wantG=e.target.value}if(e.target.id==='cut'&&!edit)wantC=e.target.value;remember();preview()};
 $('gotypes').onclick=()=>location.hash='types';
 
 /* delete asks once more on the same button */
@@ -392,7 +393,7 @@ const sure=b=>{if(b.dataset.s)return true;b.dataset.s=1;b.textContent='Tap again
 $('plist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const p=prods.find(x=>x.id===b.parentNode.dataset.id);if(!p)return;
  if(b.dataset.a==='print')return print(p,'pmsg');
  if(b.dataset.a==='sold'){b.disabled=true;const {sold,...rest}=bare(p);try{await put('products',p.id,sold?rest:{...rest,sold:Date.now()});say('pmsg',sold?p.id+' is back in stock.':p.id+' marked as sold. To undo, open Sold and press Not sold.')}catch(x){b.disabled=false;say('pmsg',failed(x),true)}return}
- if(b.dataset.a==='edit'){edit=p;$('ftitle').textContent='Edit '+p.id;$('save').textContent='Save and print again';$('cancel').hidden=false;if(types.some(t=>t.id===p.typeId))$('type').value=p.typeId;$('num').value=p.id;$('type').disabled=true;$('meters').value=p.qty;$('title').value=p.title||'';editLen=p.length||'';editG=p.grade||'';fillLens();fillGrades();$('save').disabled=false;say('msg','');location.hash='label';return preview()}
+ if(b.dataset.a==='edit'){edit=p;$('ftitle').textContent='Edit '+p.id;$('save').textContent='Save and print again';$('cancel').hidden=false;if(types.some(t=>t.id===p.typeId))$('type').value=p.typeId;$('num').value=p.id;$('type').disabled=true;$('meters').value=p.qty;$('title').value=p.title||'';editLen=p.length||'';editG=p.grade||'';$('cut').value=p.cut||'';fillLens();fillGrades();$('save').disabled=false;say('msg','');location.hash='label';return preview()}
  if(sure(b))try{await drop('products',p.id);if(edit?.id===p.id)reset();say('pmsg',p.id+' deleted.')}catch(x){say('pmsg',failed(x),true)}};
 $('show').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;$('q').value='';shown=60;listProds()};
 $('q').oninput=()=>{shown=60;listProds()};$('more').onclick=()=>{shown+=60;listProds()};
