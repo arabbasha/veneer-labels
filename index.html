@@ -253,18 +253,21 @@ const print=async(p,box,pre='')=>{const it={name:p.name,qty:fmt(p.qty),unit:p.un
  try{await Promise.race([Promise.all([document.fonts.load(`700 20px ${F}`,p.name),LOGO.black.decode()]),new Promise(r=>setTimeout(r,1500))])}catch{}
  if(auto.on){say(box,pre+'Printing…');try{await printHere(it);return say(box,pre+`Label ${p.id} was sent to the printer.`)}catch(e){return say(box,pre+'The printer did not take the label: '+(e?.message||e),true)}}
  if(!desk?.window?.print&&station.on&&db)return sendJob(it,box,pre);
- if(desk?.window?.print){try{await fillSheet(it);say(box,pre+'Opening the printer window…');await desk.window.print();return say(box,pre+`Print window opened for ${p.id}. You can print it again from Products.`)}
+ if(desk?.window?.print){try{await fillSheet(it);say(box,pre+'Opening the printer window…');let up=false;const h=()=>up=true;addEventListener('beforeprint',h);await desk.window.print();await new Promise(r=>setTimeout(r,600));removeEventListener('beforeprint',h);if(!up)return share(it,box,pre);return say(box,pre+`Print window opened for ${p.id}. You can print it again from Products.`)}
   catch(e){if(/^(EBUSY|ENOTSUP|ECANCELED)/.test(e?.message))return say(box,pre+'The printer window did not open. Press Print next to it in Products.',true)}}
  return share(it,box,pre)};
 let label=null;
 const send=async tapped=>{const {file,num}=label,m=t=>$('dmsg').textContent=t;
- if(!navigator.canShare?.({files:[file]})){if(!tapped)return;const u=URL.createObjectURL(file);if(!window.open(u,'_blank'))location.href=u;return}
+ if(!IOS||!navigator.canShare?.({files:[file]})){if(!tapped)return;const u=URL.createObjectURL(file);if(!window.open(u,'_blank'))location.href=u;return}
  try{await navigator.share({files:[file]});$('done').close()}
  catch(e){if(tapped&&e?.name!=='AbortError')m('The print menu did not open. Close this page fully, open it again, then press Print next to '+num+' in Products.')}};
 const share=async(it,box,pre)=>{
  try{label={num:it.num,file:new File([makePdf(it,false)],it.num+'.pdf',{type:'application/pdf'})}}catch{return say(box,pre+'The label could not be made. Try Print again.',true)}
- $('dtitle').textContent=pre?it.num+' is saved':it.num;$('dmsg').textContent='Tap Print label. In the menu that opens, scroll down and tap Print.';
+ $('dtitle').textContent=pre?it.num+' is saved':it.num;$('dmsg').textContent=IOS?'Tap Print label. In the menu that opens, scroll down and tap Print.':'Press Print label to open it, then print it from there.';
  say(box,pre+it.num+' is in Products. You can print it again from there.');if(!$('done').open)$('done').showModal();send(false)};
+const VER='1798364667',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
+ if(v===VER||u.searchParams.get('v')===v||busy||edit||$('done').open||$('title').value||$('meters').value)return;u.searchParams.set('v',v);location.replace(u)}catch{}};
+fresh();document.addEventListener('visibilitychange',()=>document.hidden||fresh());
 $('dprint').onclick=()=>send(true);$('dclose').onclick=()=>$('done').close();
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,MAC=!IOS&&/Mac/.test(navigator.userAgent);
 const howTo=f=>IOS?`In the share menu, tap Print and choose your printer. If you saved ${f} instead, open it, tap Share, then Print.`:MAC?`Open ${f} and press Command+P. Print at 100% size.`:`Open ${f} and the printer window should come up. If not, press Ctrl+P. Print at 100% size.`;
