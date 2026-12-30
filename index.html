@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffc83d"><meta name="apple-mobile-web-app-title" content="Veneer labels"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Veneer barcode labels</title>
-<meta name="claude:search" content="A barcode label maker for wood veneer stock. Pick a wood type, enter a number and the square meters, and it gives the product a number and makes a printable PDF label with a logo and a Code 128 barcode. Has a searchable list of saved products to reprint or mark as sold and an add menu for wood types, lengths and grades. Bright and friendly, with large high-contrast text that is easy to read and a big label preview on wood grain. Also: inventory label app, product barcode generator.">
+<meta name="claude:search" content="A barcode label maker for wood veneer stock. Pick a wood type, enter a number and the square meters, and it gives the product a number and makes a printable PDF label with a logo and a Code 128 barcode. Makes an A4 invoice PDF of all boxes between two dates. Has a searchable list of saved products to reprint or mark as sold and an add menu for wood types, lengths and grades. Bright and friendly, with large high-contrast text that is easy to read and a big label preview on wood grain. Also: inventory label app, product barcode generator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+Bhaijaan+2:wght@600;700&family=Cairo:wght@500;700&display=swap">
 <!-- digits only, so every zero is plain; letters come from the next font in the list -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&text=0123456789&display=swap">
@@ -87,7 +87,7 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
 #auto,#inst{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px max(16px,4vw);border-bottom:1px solid var(--line);font-weight:500}
 #note{margin:0;padding:10px max(16px,4vw);background:#ffd9a0;color:#2a1a04}
 </style>
-<header><h1>Veneer barcode labels</h1><nav><a href="#label">New label</a><a href="#products">Products</a><a href="#types">Add menu</a></nav></header>
+<header><h1>Veneer barcode labels</h1><nav><a href="#label">New label</a><a href="#products">Products</a><a href="#invoice">Invoice</a><a href="#types">Add menu</a></nav></header>
 <div id="inst" hidden><span>To press Print and go straight to the printer window, use the installed app.</span><button type="button" class="go" id="instb">Install on this computer</button></div>
 <div id="auto" hidden><b>Auto print</b><label for="aprn" class="sr">Printer</label><select id="aprn"></select><button type="button" class="go" id="abtn">Turn on</button><button type="button" id="atest" hidden>Print a test label</button><span id="amsg" role="status">When this is on, labels saved on your iPhone print here by themselves.</span></div>
 <p id="note" role="status" hidden></p>
@@ -146,6 +146,22 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
  <div class="row" id="show" role="group" aria-label="Which products to show" style="gap:8px"><button type="button" data-v="stock">In stock</button><button type="button" data-v="sold">Sold</button><button type="button" data-v="all">All</button></div>
  <p class="msg" id="pmsg" role="status" style="margin:8px 0"></p><div id="plist"></div><button id="more" hidden>Show more</button>
 </section>
+<style>
+#iform{display:grid;grid-template-columns:minmax(300px,460px) minmax(0,560px);gap:28px 56px;margin-top:20px;align-items:start}.stack{display:grid;gap:18px}
+#isum{font:700 27px/1.25 "Baloo Bhaijaan 2",Cairo,sans-serif;margin:0}#icv{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+#imk{min-height:60px;font-size:23px}
+@media(max-width:900px){#iform{grid-template-columns:1fr}}
+</style>
+<section id="v-invoice" class="page" hidden>
+ <h2>Invoice</h2>
+ <form id="iform" autocomplete="off"><div class="stack">
+  <div class="two"><div><label for="ifrom">From</label><input id="ifrom" type="date"></div><div><label for="ito">To</label><input id="ito" type="date"></div></div>
+  <div><label for="iwhich">Boxes</label><select id="iwhich"><option value="all">All boxes added on these dates</option><option value="sold">Only boxes sold on these dates</option></select></div>
+  <p id="isum" role="status"></p>
+  <div><label for="ino">Invoice no. (optional)</label><input id="ino" maxlength="20"></div>
+  <button class="go" id="imk">Get PDF</button><p class="msg" id="imsg" role="status"></p>
+ </div><canvas id="icv" role="img" aria-label="Invoice preview"></canvas></form>
+</section>
 <section id="v-types" class="page" hidden>
  <h2 id="ttitle">Wood types</h2>
  <form id="tform" autocomplete="off"><div><label for="tname">Wood name</label><input id="tname" maxlength="40" placeholder="Walnut"></div>
@@ -173,7 +189,7 @@ button,a,select,input{touch-action:manipulation;-webkit-tap-highlight-color:tran
  :root{--nav:calc(62px + env(safe-area-inset-bottom,0px))}
  body{font-size:19px;padding-bottom:var(--nav)}
  header{padding:4px 16px}header h1{font-size:26px;padding:6px 0}
- nav a[aria-current]{background:var(--go);color:var(--goink);border-color:var(--go)}nav{position:fixed;inset:auto 0 0;z-index:5;margin:0;gap:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+ nav a[aria-current]{background:var(--go);color:var(--goink);border-color:var(--go)}nav{position:fixed;inset:auto 0 0;z-index:5;margin:0;gap:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
  nav a{display:grid;place-items:center;height:61px;padding:0;font-size:19px;border-bottom:0;border-top:3px solid transparent}
  #form{padding:18px 16px 0;gap:14px}#ftitle{font-size:34px}label,.lab{margin-bottom:3px;font-size:19px}
  input,select{height:54px;font-size:21px}#meters,#copies,#title{height:60px;font-size:30px;font-weight:600}
@@ -270,8 +286,8 @@ const share=async(it,box,pre)=>{
  try{label={num:it.num,file:new File([IOS&&sheet==='A4'?a4Pdf(it):makePdf(it,false)],it.num+'.pdf',{type:'application/pdf'})}}catch{return say(box,pre+'The label could not be made. Try Print again.',true)}
  $('dtitle').textContent=pre?it.num+' is saved':it.num;$('dmsg').textContent=IOS?'Tap Print label. In the menu that opens, scroll down and tap Print.'+(sheet==='A4'?' Keep the paper size on A4, with your A6 sheet in the middle of the tray.':''):'Press Print label to open it, then print it from there.';
  say(box,pre+it.num+' is in Products. You can print it again from there.');if(!$('done').open)$('done').showModal();send(false)};
-const VER='1798402108',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
- if(v===VER||u.searchParams.get('v')===v||busy||edit||$('done').open||$('title').value||$('meters').value)return;u.searchParams.set('v',v);location.replace(u)}catch{}};
+const VER='1798630393',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
+ if(v===VER||u.searchParams.get('v')===v||busy||edit||$('done').open||$('title').value||$('meters').value||$('ino').value||iTouched)return;u.searchParams.set('v',v);location.replace(u)}catch{}};
 fresh();document.addEventListener('visibilitychange',()=>document.hidden||fresh());
 $('dprint').onclick=()=>send(true);$('dclose').onclick=()=>$('done').close();
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,MAC=!IOS&&/Mac/.test(navigator.userAgent);
@@ -363,7 +379,7 @@ const listTypes=()=>{$('tlist').innerHTML=types.map(t=>{const mine=prods.filter(
   return `<div class="item"><div><b dir="auto" style="text-align:left">${esc(t.name)}</b><small>Code ${esc(t.code)}, ${mine.length} in stock</small></div><div class="q">${esc(Object.entries(sum).map(([u,n])=>fmt(n)+' '+u).join(' + '))}</div><div class="acts" data-id="${esc(t.id)}"><button data-a="label">New label</button><button data-a="edit">Edit</button><button data-a="del" class="del">Delete</button></div></div>`}).join('')
   ||`<div class="empty">${ready?'No wood types yet. Add one above.':'Loading your wood types…'}</div>`;};
 const fillNames=()=>{$('names').innerHTML=[...new Set(prods.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>p.title).filter(Boolean))].slice(0,40).map(n=>`<option value="${esc(n)}"></option>`).join('')};
-const changed=()=>{fillNames();types.sort((a,b)=>String(a.name).localeCompare(b.name));lens.sort((a,b)=>String(a.name||'').localeCompare(b.name||'')||(mm(a)||0)-(mm(b)||0));grades.sort((a,b)=>String(a.name).localeCompare(b.name));fillTypes();fillLens();fillGrades();listGrades();$('gsave').disabled=!ready;refreshNum();listProds();listTypes();listLens();$('lsave').disabled=!ready;$('save').disabled=busy||!ready||!types.length&&!edit;$('tsave').disabled=!ready;preview()};
+const changed=()=>{fillNames();types.sort((a,b)=>String(a.name).localeCompare(b.name));lens.sort((a,b)=>String(a.name||'').localeCompare(b.name||'')||(mm(a)||0)-(mm(b)||0));grades.sort((a,b)=>String(a.name).localeCompare(b.name));fillTypes();fillLens();fillGrades();listGrades();$('gsave').disabled=!ready;refreshNum();listProds();listTypes();listLens();$('lsave').disabled=!ready;$('save').disabled=busy||!ready||!types.length&&!edit;$('tsave').disabled=!ready;preview();iShow()};
 
 /* label form */
 const reset=()=>{edit=null;$('cut').value=wantC;$('ftitle').textContent='New label';$('save').textContent='Save and print';$('cancel').hidden=true;$('type').disabled=false;$('meters').value=$('title').value='';fillLens();fillGrades();refreshNum();preview()};
@@ -433,9 +449,49 @@ $('gform').onsubmit=e=>{e.preventDefault();if(ready)addGrade($('gname').value.tr
 $('glist').onclick=async e=>{const b=e.target.closest('button'),g=b&&grades.find(x=>x.id===b.parentNode.dataset.id);
  if(g&&sure(b))try{await drop('grades',g.id);say('gmsg',gtext(String(g.name))+' deleted. Saved products keep it.')}catch(x){say('gmsg',failed(x),true)}};
 
+/* invoice: every box added (or sold) between two dates, on A4 */
+let co={},iTouched=false,iFile=null;
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const iRows=()=>{const a=$('ifrom').value,b=$('ito').value,k=$('iwhich').value==='sold'?'sold':'at';if(!a||!b)return[];
+ return prods.filter(p=>p[k]&&ymd(p[k])>=a&&ymd(p[k])<=b).sort((x,y)=>String(x.title||x.id).localeCompare(String(y.title||y.id),'en',{numeric:true})||(x.at-y.at))};
+const sumBy=a=>{const o={};for(const p of a)o[p.unit]=(o[p.unit]||0)+(+p.qty||0);return Object.entries(o).map(([u,n])=>fmt(n)+' '+u).join(' + ')};
+const iDates=()=>{const f=v=>when(v+'T12:00'),a=$('ifrom').value,b=$('ito').value;return a===b?f(a):f(a)+' to '+f(b)};
+const iPages=(rows,s,only)=>{const P=14,R=196,bot=280,rh=6.7,out=[];let c,y,n=0;
+ const cols=[['Number',14,28,0],['Product',45,28,0],['Wood',76,32,0],['Cut',111,20,0],['Length',134,28,0],['Grade',165,14,0],['m²',196,16,1]];
+ const put=(t,mm,x,y,w,o={})=>{t=String(t);c.textAlign=o.r?'right':'left';fit(c,t,mm,w,o.b?700:400);c.fillText(t,x,y)},rule=(y,h=.3)=>c.fillRect(P,y,R-P,h);
+ const head=()=>{c.fillRect(P,y,R-P,8);c.fillStyle='#fff';for(const [t,x,w,r] of cols)put(t,3.7,x+(r?-1.5:1.5),y+5.4,w,{b:1,r});c.fillStyle='#000';y+=8};
+ const page=()=>{const cv=document.createElement('canvas');cv.width=Math.round(210*s);cv.height=Math.round(297*s);c=cv.getContext('2d');c.scale(s,s);c.fillStyle='#fff';c.fillRect(0,0,210,297);c.fillStyle='#000';c.textBaseline='alphabetic';c.direction='ltr';out.push(cv);y=P};
+ page();if(LOGO.black.naturalWidth)c.drawImage(LOGO.black,P,P,24,24);if(co.name){put(co.name,6.2,43,24,95,{b:1});put(co.line||'',4.2,43,31,95)}
+ put('INVOICE',9.5,R,24,54,{b:1,r:1});if($('ino').value.trim())put('No. '+$('ino').value.trim(),4.4,R,31,54,{r:1});
+ rule(43,.6);put('Invoice date',3.6,P,49.5,50);put(when(Date.now()),4.6,P,55.5,50,{b:1});put($('iwhich').value==='sold'?'Boxes sold':'Boxes added',3.6,70,49.5,60);put(iDates(),4.6,70,55.5,62,{b:1});
+ y=61;head();
+ for(const p of rows){if(y+rh>bot){if(only)return out;page();head()}
+  const q=+p.qty||0,v=[p.title||'',p.id,p.name,p.cut||'',p.length||'',p.grade||'',fmt(q)+(p.unit==='m²'?'':' '+p.unit)];
+  cols.forEach(([t,x,w,r],i)=>put(v[i],3.9,x+(r?-1.5:1.5),y+4.75,w,{r,b:i===0}));y+=rh;rule(y-.1,.15)}
+ if(y+18>bot+5){if(only)return out;page()}
+ y+=3;rule(y,.6);y+=7.5;put('Total boxes',4.4,P+1.5,y,40);put(rows.length,5.6,48,y,40,{b:1});put('Total size',4.4,120,y,30);put(sumBy(rows),5.6,R-1.5,y,50,{b:1,r:1});
+ out.forEach((cv,i)=>{c=cv.getContext('2d');if(out.length>1)put('Page '+(i+1)+' of '+out.length,3.4,R,290,40,{r:1})});return out};
+const iShow=()=>{if(!iTouched&&ready){const t=ymd(Date.now()),l=Math.max(0,...prods.map(p=>p.at||0)),d=!l||prods.some(p=>p.at&&ymd(p.at)===t)?t:ymd(l);$('ifrom').value=$('ito').value=d}
+ const a=iRows(),bad=$('ifrom').value>$('ito').value;
+ $('isum').textContent=!ready?'Loading your boxes…':!$('ifrom').value||!$('ito').value?'Choose both dates.':bad?'The From date is after the To date.':a.length?`${a.length} ${a.length===1?'box':'boxes'}, ${sumBy(a)}`:$('iwhich').value==='sold'?'No boxes were sold on these dates.':'No boxes were added on these dates.';
+ $('imk').disabled=!a.length;
+ $('icv').hidden=!a.length;if(a.length&&!$('v-invoice').hidden){const p=iPages(a,6,true)[0],v=$('icv');v.width=p.width;v.height=p.height;v.getContext('2d').drawImage(p,0,0)}};
+$('iform').oninput=e=>{const i=e.target;if(i.type==='date'||i.id==='iwhich'){iTouched=true;if(i.id==='ifrom'&&i.value&&(!$('ito').value||$('ito').value<i.value))$('ito').value=i.value}say('imsg','');iShow()};
+const iSend=async()=>{const f=iFile,link=()=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
+ if(dl){try{await dl.save({filename:f.name,data:await f.arrayBuffer()});return say('imsg',f.name+' is ready.')}catch(e){return say('imsg',e?.code==='declined'?'The invoice was not saved.':'The invoice could not be saved. Try again.',e?.code!=='declined')}}
+ if(IOS&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return say('imsg','Done. Press Get PDF to get it again.')}
+  catch(e){if(e?.name==='AbortError')return say('imsg','');say('imsg','The invoice is ready. ');const b=document.createElement('button');b.type='button';b.className='go';b.textContent='Open invoice';b.onclick=iSend;return $('imsg').append(b)}}
+ link();say('imsg',f.name+' is in your Downloads.')};
+$('iform').onsubmit=async e=>{e.preventDefault();const a=iRows();if(!a.length)return;
+ $('imk').disabled=true;say('imsg','Making the invoice…');
+ try{await Promise.race([Promise.all([document.fonts.load(`700 20px ${F}`,'A1'),document.fonts.load(`400 20px ${F}`,'A1'),document.fonts.load(`700 20px Cairo`,'ا'),LOGO.black.decode()]),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
+  const d=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'p',compress:true});iPages(a,10).forEach((cv,i)=>{if(i)d.addPage('a4','p');d.addImage(cv.toDataURL('image/png'),'PNG',0,0,210,297,'p'+i,'FAST')});
+  const x=$('ifrom').value,z=$('ito').value;iFile=new File([d.output('arraybuffer')],`Invoice ${x}${x===z?'':' to '+z}.pdf`,{type:'application/pdf'});await iSend()}
+ catch{say('imsg','The invoice could not be made. Try again.',true)}$('imk').disabled=false};
+
 /* views */
-const route=()=>{const v=['label','products','types'].includes(location.hash.slice(1))?location.hash.slice(1):'label';
- for(const k of['label','products','types'])$('v-'+k).hidden=k!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='products'&&matchMedia('(hover:hover)').matches)$('q').focus()};
+const route=()=>{const v=['label','products','invoice','types'].includes(location.hash.slice(1))?location.hash.slice(1):'label';
+ for(const k of['label','products','invoice','types'])$('v-'+k).hidden=k!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='invoice')iShow();if(v==='products'&&matchMedia('(hover:hover)').matches)$('q').focus()};
 addEventListener('hashchange',route);
 
 /* keep a half-typed form when the page updates */
@@ -453,6 +509,7 @@ const note=t=>{$('note').textContent=t;$('note').hidden=!t};
  const got={types:0,products:0,lengths:0,grades:0};
  const sub=(c,f)=>db.collection(c).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(!s.metadata.fromCache)got[c]=1;if(got.types&&got.products&&got.lengths&&got.grades&&!ready){ready=true;clearTimeout(timer);note('')}changed()},()=>{clearTimeout(timer);ready=false;note('The connection to your saved data was lost. Reload the page.');changed()});
  startMac();db.doc('settings/station').onSnapshot(s=>{const d=s.data()||{};station={on:!!d.on};$('via').hidden=!d.on||!!desk?.window?.print;$('via').textContent='Prints by itself on your Mac: '+String(d.printer||'').replace(/_/g,' ')},()=>{});
+ db.doc('settings/company').onSnapshot(s=>{co=s.data()||{};iShow()},()=>{});
  sub('types',a=>types=a.filter(t=>t.name&&t.code));sub('products',a=>prods=a);sub('grades',a=>grades=a.filter(g=>g.name));sub('lengths',a=>lens=a.filter(l=>l.name||+l.value>0));
 })();
 }</script>
