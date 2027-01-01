@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffc83d"><meta name="apple-mobile-web-app-title" content="Veneer labels"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Veneer barcode labels</title>
-<meta name="claude:search" content="A barcode label maker for wood veneer stock. Pick a wood type, enter a number and the square meters, and it gives the product a number and makes a printable PDF label with a logo and a Code 128 barcode. Scans a box's barcode with the camera or a photo to show its details and mark it sold. Makes an A4 invoice PDF of all boxes between two dates. Has a stock page that counts what is left by wood, cut, length and grade, and a button that switches the whole app to Arabic. Has a searchable list of saved products to reprint or mark as sold and an add menu for wood types, lengths and grades. Bright and friendly, with large high-contrast text that is easy to read and a big label preview on wood grain. Also: inventory label app, product barcode generator.">
+<meta name="claude:search" content="A barcode label maker for wood veneer stock. Pick a wood type, enter a number and the square meters, and it gives the product a number and makes a printable PDF label with a logo and a Code 128 barcode. Scans a box's barcode with the camera or a photo to show its details and mark it sold. Holds boxes for a customer, and makes an A4 invoice PDF for one customer with a price per square meter, or of all boxes between two dates. Has a stock page that counts what is left by wood, cut, length and grade, and a button that switches the whole app to Arabic. Has a searchable list of saved products to reprint or mark as sold and an add menu for wood types, lengths and grades. Bright and friendly, with large high-contrast text that is easy to read and a big label preview on wood grain. Also: inventory label app, product barcode generator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+Bhaijaan+2:wght@600;700&family=Cairo:wght@500;700&display=swap">
 <!-- digits only, so every zero is plain; letters come from the next font in the list -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&text=0123456789&display=swap">
@@ -80,7 +80,7 @@ button.go{background:var(--go);border-color:var(--go);color:var(--goink);font-we
 </style></head><body>
 <style>
 header{background:var(--bar);color:var(--barink);display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;padding:8px max(16px,4vw)}
-header h1{font-size:29px;padding:8px 0}#lang{margin-inline-start:auto;background:var(--field);color:var(--ink);border-color:var(--barink);min-height:44px}
+header h1{font-size:29px;padding:8px 0}#gear{margin-inline-start:auto;display:grid;place-items:center;text-decoration:none;border:2px solid var(--barink);border-radius:14px;padding:0 14px;font:700 19px "Baloo Bhaijaan 2",Cairo,sans-serif}#lang,#gear{background:var(--field);color:var(--ink);border-color:var(--barink);min-height:44px}#gear[aria-current]{background:var(--go);color:var(--goink)}header{column-gap:20px}nav a{display:flex;align-items:center;gap:8px}nav svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 [dir=rtl] .item b,[dir=rtl] .acts{text-align:right!important}[dir=rtl] #grade,[dir=rtl] #tcode,[dir=rtl] #num{direction:ltr;text-align:right}[dir=rtl] body{line-height:1.6}[dir=rtl] :is(#ktot,.kr>*,#klist h3 span,#klist h3 bdi,.item small:not(.tag),.item .q,#sres dd){direction:ltr;text-align:right}[dir=rtl] .item small:not(.tag){display:block}[dir=rtl] #ktot{justify-content:flex-end}[dir=rtl] .kr b,[dir=rtl] .kr b small,[dir=rtl] .item .q{text-align:left!important}[dir=rtl] .item small+br{display:none}[dir=rtl] h1,[dir=rtl] h2{line-height:1.25}nav{display:flex;gap:4px;margin-inline-start:-10px}
 nav a{color:var(--barink);text-decoration:none;font-weight:600;padding:10px;min-height:44px;border-bottom:3px solid transparent}
 nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focus-visible{outline-color:var(--barink)}
@@ -88,7 +88,7 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
 #auto,#inst{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px max(16px,4vw);border-bottom:1px solid var(--line);font-weight:500}
 #note{margin:0;padding:10px max(16px,4vw);background:#ffd9a0;color:#2a1a04}
 </style>
-<header><h1>Veneer barcode labels</h1><nav><a href="#label">New label</a><a href="#products">Products</a><a href="#stock">Stock</a><a href="#scan">Scan</a><a href="#invoice">Invoice</a><a href="#types">Add menu</a></nav><button type="button" id="lang" class="asis">العربية</button></header>
+<header><h1>Veneer labels</h1><nav><a href="#label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h9l7 8-7 8H4z"/><path d="M9 9v6M6 12h6"/></svg><span>New label</span></a><a href="#products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v9l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v9"/></svg><span>Products</span></a><a href="#scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Scan</span></a><a href="#stock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9M10 20V4h4v16M16 20v-6h4v6M2 20h20"/></svg><span>Stock</span></a><a href="#invoice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/></svg><span>Invoice</span></a></nav><a id="gear" href="#types">Add menu</a><button type="button" id="lang" class="asis">العربية</button></header>
 <div id="inst" hidden><span>To press Print and go straight to the printer window, use the installed app.</span><button type="button" class="go" id="instb">Install on this computer</button></div>
 <div id="auto" hidden><b>Auto print</b><label for="aprn" class="sr">Printer</label><select id="aprn"></select><button type="button" class="go" id="abtn">Turn on</button><button type="button" id="atest" hidden>Print a test label</button><span id="amsg" role="status">When this is on, labels saved on your iPhone print here by themselves.</span></div>
 <p id="note" role="status" hidden></p>
@@ -125,7 +125,7 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
   <div><label for="grade">Grade</label><select id="grade"></select><p class="hint" id="nograde">Add grades in the Add menu and they show up here.</p></div></div>
   <div class="two mq"><div><label for="meters">Square meters (m²)</label><input id="meters" inputmode="decimal" enterkeyhint="done" placeholder="0"></div>
   <div><label for="copies">Copies</label><input id="copies" type="number" inputmode="numeric" min="1" max="100" value="1"></div></div>
-  <div><label for="num">Product number</label><input id="num" readonly tabindex="-1" placeholder="Add a wood type first"><p class="hint">Made automatically. Each new label gets the next number.</p></div>
+  <div id="numw"><label for="num">Product number</label><input id="num" readonly tabindex="-1" placeholder="Add a wood type first"><p class="hint">Made automatically. Each new label gets the next number.</p></div>
   <div id="act"><p class="msg" id="msg" role="status"></p><div class="row"><button class="go" id="save" style="flex:1">Save and print</button><button type="button" id="cancel" hidden>Cancel</button></div><p class="hint" id="via" hidden></p></div>
  </form>
  <div id="wood"><div id="scan"><canvas id="cv" role="img" aria-label="Label preview"></canvas></div></div>
@@ -135,7 +135,7 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
 .item{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .item b{display:block;font:700 25px/1.2 "Baloo Bhaijaan 2",Cairo,sans-serif;overflow-wrap:anywhere}.item small{font-size:17px;color:var(--soft)}
 .item .q{font-size:25px;font-weight:600}.acts{display:flex;gap:6px;flex-wrap:wrap}.acts button{padding:0 12px}.del{color:var(--bad)}
-#show [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.item{transition:background .15s}
+#show [aria-pressed=true],.seg [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.item{transition:background .15s}
 .isold .q{text-decoration:line-through;color:var(--soft)}.item .tag{color:var(--go);font-weight:600}
 .empty{padding:40px 0;border-top:1px solid var(--line);font-size:18px}
 #tform{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end;margin:20px 0 8px}#tform .btns{display:flex;gap:8px}#tform button{min-height:48px}
@@ -144,7 +144,10 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
 @media(max-width:700px){.item{grid-template-columns:minmax(0,1fr) auto}.acts{grid-column:1/-1}#lform{grid-template-columns:1fr 92px}#lform>:first-child{grid-column:1/-1}#lform button{grid-column:1/-1;justify-self:start}#tform{grid-template-columns:1fr}#tform>:first-child,#tform .btns{grid-column:1/-1}}
 </style>
 <style>
-#hall{flex:none;white-space:nowrap}#hgo{margin-top:12px;min-height:54px}#htop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:22px}
+#hall{flex:none;white-space:nowrap}#hgo{margin-top:12px;min-height:54px}#pmsg:empty,#kmsg:empty,#smsg:empty,#imsg:empty{display:none}
+#plist div.item{grid-template-columns:minmax(0,1fr) auto 28px;cursor:pointer;gap:4px 14px}#plist div.item .acts{display:none;grid-column:1/-1;margin:10px 0 6px}#plist div.item.open .acts{display:flex}#plist .acts button{min-height:52px;padding:0 18px}
+#plist .open{background:color-mix(in srgb,var(--go) 9%,transparent);box-shadow:-10px 0 0 color-mix(in srgb,var(--go) 9%,transparent),10px 0 0 color-mix(in srgb,var(--go) 9%,transparent)}
+.chev{width:28px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center}.chev::before{content:"";width:11px;height:11px;border:solid var(--go);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}.open .chev::before{transform:translateY(3px) rotate(225deg)}#plist .item small:not(.tag){display:block}.item:not(.open) .more{display:none!important}#ptip{margin:10px 0 12px}#tlist .acts button,#llist .acts button,#glist .acts button{padding:0 16px}#htop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:22px}
 #hbar{position:sticky;bottom:0;z-index:4;margin-top:16px;padding:14px 0;background:var(--bg);border-top:3px solid var(--ink);display:grid;grid-template-columns:auto minmax(200px,360px) auto;gap:8px 24px;align-items:end}
 #hsum{margin:0;font:700 26px/1.3 "Baloo Bhaijaan 2",Cairo,sans-serif;align-self:center}.hb{display:flex;gap:8px}.hb button{min-height:54px}#hmsg{grid-column:1/-1}#hmsg:empty{display:none}
 label.item{grid-template-columns:auto minmax(0,1fr) auto;cursor:pointer;margin:0;font-weight:400}label.item input{width:32px;height:32px;margin:0;accent-color:var(--go)}label.item:has(:checked){background:color-mix(in srgb,var(--go) 14%,transparent)}
@@ -155,16 +158,18 @@ label.item{grid-template-columns:auto minmax(0,1fr) auto;cursor:pointer;margin:0
 </style>
 <section id="v-products" class="page" hidden>
  <div class="top"><h2>Products</h2><div><label for="q">Search or scan a barcode</label><input id="q" type="search" autocomplete="off"></div></div>
- <div class="row" id="show" role="group" aria-label="Which products to show" style="gap:8px"><button type="button" data-v="stock">In stock</button><button type="button" data-v="hold">On hold</button><button type="button" data-v="sold">Sold</button><button type="button" data-v="all">All</button></div>
+ <div class="row" id="show" role="group" aria-label="Which products to show" style="gap:8px"><button type="button" data-v="stock">Available</button><button type="button" data-v="hold">On hold</button><button type="button" data-v="sold">Sold</button></div>
  <button type="button" class="go" id="hgo">Hold boxes for a customer</button>
  <div id="htop" hidden><b>Tick the boxes to hold.</b><button type="button" id="hall">Tick all</button></div>
- <p class="msg" id="pmsg" role="status" style="margin:8px 0"></p><div id="plist"></div><button id="more" hidden>Show more</button>
+ <p class="hint" id="ptip">Tap a box to sell, hold, print or edit it.</p><p class="msg" id="pmsg" role="status" style="margin:8px 0"></p><div id="plist"></div><button id="more" hidden>Show more</button>
  <form id="hbar" autocomplete="off" hidden><p id="hsum" role="status"></p><div><label for="hname">Customer name</label><input id="hname" maxlength="40" placeholder="Customer name" list="hnames" enterkeyhint="done"><datalist id="hnames"></datalist></div><div class="hb"><button class="go" id="hsave">Hold</button><button type="button" id="hcancel">Cancel</button></div><p class="msg" id="hmsg" role="status"></p></form>
 </section>
 <style>
 #iform{display:grid;grid-template-columns:minmax(300px,460px) minmax(0,560px);gap:28px 56px;margin-top:20px;align-items:start}.stack{display:grid;gap:18px}
 #isum{font:700 27px/1.25 "Baloo Bhaijaan 2",Cairo,sans-serif;margin:0}#icv{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
-#imk{min-height:60px;font-size:23px}
+#imk{min-height:60px;font-size:23px}#itot{margin:-10px 0 0;font:700 34px/1.2 "Baloo Bhaijaan 2",Cairo,sans-serif;overflow-wrap:anywhere}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:21px;margin-bottom:6px}.ph select{width:110px;flex:none}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.pl b{display:block;font-size:21px}.pl small{display:block;font-size:17px;color:var(--soft)}.pl input{height:56px;font-size:24px;font-weight:700;direction:ltr;text-align:right}.pl output{grid-column:1/-1;text-align:end;font-weight:700;font-size:18px}.pl output:empty{display:none}[dir=rtl] .pl>div{direction:ltr;text-align:right}[dir=rtl] .pl output{direction:ltr;text-align:left}
 @media(max-width:900px){#iform{grid-template-columns:1fr}}
 </style>
 <style>
@@ -175,6 +180,7 @@ label.item{grid-template-columns:auto minmax(0,1fr) auto;cursor:pointer;margin:0
 #sstate{justify-self:start;padding:6px 16px;border-radius:99px;font-weight:700;font-size:20px;background:#0b6b35;color:#fff}#sstate.out{background:#a3161f}#sres .sb{display:grid;grid-template-columns:1fr 1fr;gap:12px}#sres button{min-height:56px;font-size:21px}#snext{grid-column:1/-1}
 </style>
 <style>
+.seg{gap:6px;margin-bottom:24px}.seg button{min-height:52px}@media(max-width:500px){.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-bottom:18px}.seg button{padding:0 2px;font-size:clamp(14px,4vw,18px);line-height:1.15}}
 #ktot{display:flex;flex-wrap:wrap;gap:6px 36px;margin:16px 0 20px}#ktot b{font:700 clamp(32px,8vw,46px)/1.15 "Baloo Bhaijaan 2",Cairo,sans-serif}#kshare{min-height:54px}
 #klist{max-width:860px}#klist h3{margin:34px 0 0;padding-bottom:8px;border-bottom:3px solid var(--ink);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 20px;font:700 30px/1.25 "Baloo Bhaijaan 2",Cairo,sans-serif}#klist h3 span{font-size:21px}
 .kr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:21px}.kr b{text-align:end;font-size:23px}.kr small{display:block;text-align:end;font-size:18px;font-weight:400;color:var(--soft)}
@@ -190,52 +196,59 @@ label.item{grid-template-columns:auto minmax(0,1fr) auto;cursor:pointer;margin:0
 </section>
 <section id="v-invoice" class="page" hidden>
  <h2>Invoice</h2>
+ <div class="row seg" id="imode" role="group" aria-label="Which invoice" style="margin:16px 0 0"><button type="button" data-m="cust">One customer</button><button type="button" data-m="dates">By date</button></div>
+ <div id="inone" hidden><p style="font-size:21px">No customer yet. Hold boxes for a customer first, then make the invoice here.</p><button type="button" class="go" id="ihold">Hold boxes for a customer</button></div>
  <form id="iform" autocomplete="off"><div class="stack">
-  <div class="two"><div><label for="ifrom">From</label><input id="ifrom" type="date"></div><div><label for="ito">To</label><input id="ito" type="date"></div></div>
-  <p id="isum" role="status"></p>
+  <div id="iwho" class="stack"><div><label for="icust">Customer</label><select id="icust"></select></div><div id="iwhich"><label for="iset">Boxes</label><select id="iset"></select></div>
+   <div><div class="ph"><b>Price per m²</b><select id="icur" aria-label="Currency"><option>EGP</option><option>USD</option><option>EUR</option></select></div><div id="ilines"></div><button type="button" id="isame" hidden>Use the first price for all</button><p class="hint">The price is only on this invoice. It is not saved.</p></div></div>
+  <div class="two" id="iwhen"><div><label for="ifrom">From</label><input id="ifrom" type="date"></div><div><label for="ito">To</label><input id="ito" type="date"></div></div>
+  <p id="isum" role="status"></p><p id="itot" hidden><span>Total</span> <bdi></bdi></p>
   <div><label for="ino">Invoice no. (optional)</label><input id="ino" maxlength="20"></div>
   <button class="go" id="imk">Get PDF</button><p class="msg" id="imsg" role="status"></p>
  </div><canvas id="icv" role="img" aria-label="Invoice preview"></canvas></form>
 </section>
 <section id="v-types" class="page" hidden>
- <h2 id="ttitle">Wood types</h2>
+ <div class="row seg" id="asec" role="group" aria-label="What to add"><button type="button" data-t="types" aria-pressed="true">Wood types</button><button type="button" data-t="lens" aria-pressed="false">Lengths</button><button type="button" data-t="grades" aria-pressed="false">Grades</button></div>
+ <div id="a-types"> <h2 id="ttitle">Wood types</h2>
  <form id="tform" autocomplete="off"><div><label for="tname">Wood name</label><input id="tname" maxlength="40" placeholder="Walnut"></div>
  <div><label for="tcode">Short code</label><input id="tcode" maxlength="5" placeholder="WAL" spellcheck="false"></div>
  <div class="btns"><button class="go" id="tsave">Add type</button><button type="button" id="tcancel" hidden>Cancel</button></div></form>
  <p class="hint">The short code is filled in for you. It starts the product number, like WAL-0001.</p>
  <p class="msg" id="tmsg" role="status"></p>
  <div id="tlist"></div>
- <h2 style="margin-top:56px">Lengths</h2>
+ </div><div id="a-lens" hidden><h2>Lengths</h2>
  <form id="lform" autocomplete="off"><div><label for="lname">Name</label><input id="lname" maxlength="24" placeholder="Panel size"></div>
  <div><label for="lval">Measure (optional)</label><input id="lval" inputmode="decimal" placeholder="2.5"></div>
  <div><label for="lunit">Unit</label><select id="lunit"><option>m</option><option>cm</option></select></div><button class="go" id="lsave">Add length</button></form>
  <p class="msg" id="lmsg" role="status"></p><div id="llist"></div>
- <h2 style="margin-top:56px">Grades</h2>
+ </div><div id="a-grades" hidden><h2>Grades</h2>
  <form id="gform" autocomplete="off"><div><label for="gname">New grade</label><input id="gname" maxlength="16" placeholder="A"></div><button class="go" id="gsave">Add grade</button></form>
  <p class="msg" id="gmsg" role="status"></p>
- <div id="glist"></div>
-<div id="sheet4" hidden><h2 style="margin-top:56px">iPhone printing</h2><label for="sheetsel">Paper size your iPhone shows for the printer</label><select id="sheetsel"><option value="A4">A4 only (HP LaserJet)</option><option value="A6">A6</option></select><p class="hint">Your label is A6 either way.</p></div>
+ <div id="glist"></div></div>
+<div id="a-print" hidden><h2>iPhone printing</h2><label for="sheetsel">Paper size your iPhone shows for the printer</label><select id="sheetsel"><option value="A4">A4 only (HP LaserJet)</option><option value="A6">A6</option></select><p class="hint">Your label is A6 either way.</p></div>
 </section>
 </main>
 <style>
 button,a,select,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(hover:none){button:hover{border-color:var(--line)}button.go:hover{background:var(--go)}}
 @media(max-width:500px){
- :root{--nav:calc(62px + env(safe-area-inset-bottom,0px))}
+ :root{--nav:calc(68px + env(safe-area-inset-bottom,0px))}
  body{font-size:19px;padding-bottom:var(--nav)}
- header{padding:4px 16px;flex-wrap:nowrap;gap:12px}header h1{font-size:clamp(20px,5.9vw,26px);padding:6px 0}#lang{flex:none;padding:0 12px;font-size:18px}
- nav a[aria-current]{background:var(--go);color:var(--goink);border-color:var(--go)}nav{position:fixed;inset:auto 0 0;z-index:5;margin:0;gap:0;display:grid;grid-template-columns:repeat(6,auto);background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
- nav a{display:grid;place-items:center;height:61px;padding:0 3px;font-size:clamp(14px,3.75vw,17px);white-space:nowrap;border-bottom:0;border-top:3px solid transparent}
+ header{padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px;flex-wrap:nowrap;gap:8px}header h1{font-size:clamp(18px,5.6vw,25px);padding:4px 0;white-space:nowrap}#lang,#gear{flex:none;padding:0 11px;font-size:clamp(15px,4vw,18px)}
+ nav{position:fixed;inset:auto 0 0;z-index:5;margin:0;gap:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bar);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+ nav a{flex-direction:column;justify-content:center;gap:2px;height:67px;padding:4px 0 0;font-size:clamp(13.5px,3.75vw,16.5px);line-height:1.25;white-space:nowrap;border:0}nav svg{width:27px;height:27px}
+ nav a[aria-current]{background:var(--go);color:var(--goink)}
  #form{padding:18px 16px 0;gap:14px}#ftitle{font-size:34px}label,.lab{margin-bottom:3px;font-size:19px}
  input,select{height:54px;font-size:21px}#meters,#copies,#title{height:60px;font-size:30px;font-weight:600}
  #title::placeholder{font-size:20px;font-weight:400}#num{height:38px;font-size:29px}#num+.hint{display:none}
+ #numw{display:flex;align-items:center;gap:12px}#numw label{margin:0;flex:none;white-space:nowrap;font-weight:400}#num{font-size:24px!important}
  #act{position:sticky;bottom:var(--nav);z-index:4;margin:0 -16px;padding:12px 16px;background:var(--bg);border-top:1px solid var(--line)}
  #save,#cancel{min-height:60px;font-size:24px}
  #wood{padding:10px 6px 16px}#scan{padding:8px}
  .page{padding:20px 16px 40px}.top{gap:12px;margin-bottom:14px}.top>div{flex:1 1 100%}
- #show{display:grid;grid-template-columns:repeat(2,1fr)}#hgo{width:100%}#hbar{bottom:var(--nav);margin-inline:-16px;padding:10px 16px;gap:6px}#hbar label{display:none}.hb button{flex:1}#show button{padding:0 4px;min-height:50px}
- .item{padding:16px 0;gap:10px 12px}.item b{font-size:27px}.item small{font-size:18px}.item .q{font-size:27px}
- #plist .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#plist .a5{grid-template-columns:repeat(6,1fr)}#plist .a5 button{grid-column:span 2}#plist .a5 button:nth-child(-n+2){grid-column:span 3}.acts button{min-height:54px;padding:0 2px;line-height:1.1;font-size:19px}
+ #show{display:grid;grid-template-columns:repeat(3,1fr);gap:6px!important}#hgo{width:100%}#hbar{bottom:var(--nav);margin-inline:-16px;padding:10px 16px;gap:6px}#hbar label{display:none}.hb button{flex:1}#show button{padding:0 2px;min-height:52px;font-size:clamp(14px,3.9vw,18px);white-space:nowrap}
+ .item{padding:14px 0;gap:8px 12px}.item b{font-size:25px}.item small{font-size:18px}.item .q{font-size:24px}
+ #plist div.item.open .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#plist div.item.open .a5{grid-template-columns:repeat(6,1fr)}#plist .a5 button{grid-column:span 2}#plist .a5 button:nth-child(-n+2){grid-column:span 3}.acts button,#plist .acts button{min-height:54px;padding:0 2px;line-height:1.1;font-size:19px}
  #tform button,#lform button,#gform button{min-height:54px}
 }
 </style>
@@ -260,12 +273,13 @@ const AR={'Veneer barcode labels':'ملصقات باركود القشرة','Vene
 'Add a wood type first.':'أضف نوع خشب أولاً.','Type the number first.':'اكتب الرقم أولاً.','Type the square meters as a number, like 25 or 12.5 (1200, not 1,200).':'اكتب المتر المربع كرقم، مثل 25 أو 12.5 (اكتب 1200 وليس 1,200).','Saving…':'جارٍ الحفظ…','Saved.':'تم الحفظ.','Changes saved.':'تم حفظ التعديلات.','Not saved.':'لم يتم الحفظ.',"You can look, but you can't change this app.":'يمكنك المشاهدة فقط ولا يمكنك التعديل.','Ask the owner for access.':'اطلب الإذن من المالك.',
 'Printing…':'جارٍ الطباعة…','Opening the printer window…':'جارٍ فتح نافذة الطباعة…','Printing was cancelled.':'تم إلغاء الطباعة.','You can print it from Products.':'يمكنك طباعته من «المنتجات».','You can print it again from Products.':'يمكنك طباعته مرة أخرى من «المنتجات».','You can print it again from there.':'يمكنك طباعته مرة أخرى من هناك.','The printer window did not open.':'لم تفتح نافذة الطباعة.','Press Print next to it in Products.':'اضغط «طباعة» بجانبه في «المنتجات».',"This view can't make files.":'لا يمكن عمل ملفات هنا.','Open the app in a normal browser while signed in.':'افتح التطبيق في متصفح عادي بعد تسجيل الدخول.','The label file was not saved.':'لم يتم حفظ ملف الملصق.','Press Print in Products to get it.':'اضغط «طباعة» في «المنتجات» للحصول عليه.','The label file could not be made.':'تعذر عمل ملف الملصق.','The label could not be made.':'تعذر عمل الملصق.','Try Print again.':'اضغط «طباعة» مرة أخرى.','In the share menu, tap Print and choose your printer.':'من قائمة المشاركة اضغط Print واختر الطابعة.','Print at 100% size.':'اطبع بحجم 100%.','If not, press Ctrl+P.':'إذا لم تظهر، اضغط Ctrl+P.',
 'Sending to your Mac…':'جارٍ الإرسال إلى الماك…','The label could not be sent to your Mac.':'تعذر إرسال الملصق إلى الماك.','Press Print in Products to try again.':'اضغط «طباعة» في «المنتجات» للمحاولة مرة أخرى.','Your Mac is not answering.':'الماك لا يرد.','The label will print when the app is open there.':'سيُطبع الملصق عندما يكون التطبيق مفتوحاً هناك.','Print from this device instead':'اطبع من هذا الجهاز','Printing on your Mac…':'جارٍ الطباعة على الماك…',
-'To press Print and go straight to the printer window, use the installed app.':'للانتقال مباشرة إلى نافذة الطباعة، استخدم التطبيق المثبّت.','Install on this computer':'ثبّت على هذا الكمبيوتر','Open the installed app':'افتح التطبيق المثبّت','That did not work.':'لم ينجح ذلك.','Try again from the Claude desktop app.':'حاول مرة أخرى من تطبيق Claude على الكمبيوتر.','Auto print':'طباعة تلقائية','On hold':'محجوز','On hold for':'محجوز لـ','Hold':'حجز','Release':'إلغاء الحجز','Hold for a customer':'حجز لعميل','Hold boxes for a customer':'حجز صناديق لعميل','Tick the boxes to hold.':'حدد الصناديق المراد حجزها.','Tick all':'تحديد الكل','Customer name':'اسم العميل','No boxes ticked':'لم يتم تحديد صناديق','Tick at least one box.':'حدد صندوقاً واحداً على الأقل.','Type the customer name.':'اكتب اسم العميل.','All sold':'تم بيع الكل','Release all':'إلغاء حجز الكل','Tap again':'اضغط مرة أخرى','On hold. Tap again':'محجوز. اضغط مرة أخرى','No free boxes.':'لا توجد صناديق متاحة.','Nothing on hold.':'لا يوجد شيء محجوز.','Press Hold boxes for a customer to start.':'اضغط «حجز صناديق لعميل» للبدء.','Free to sell':'متاح للبيع','Prints by itself on your Mac:':'يُطبع تلقائياً على الماك:','Printer':'الطابعة','Turn on':'تشغيل','Turn off':'إيقاف','Print a test label':'اطبع ملصق تجربة','When this is on, labels saved on your iPhone print here by themselves.':'عند التشغيل، الملصقات المحفوظة على الآيفون تُطبع هنا تلقائياً.','On.':'تعمل الآن.','Keep this app open and the Mac awake.':'اترك التطبيق مفتوحاً والماك يعمل.','Off.':'متوقفة.','Labels from your iPhone will not print here.':'ملصقات الآيفون لن تُطبع هنا.','Auto print needs full access to use your printer.':'الطباعة التلقائية تحتاج إلى إذن كامل لاستخدام الطابعة.','Press again to allow it.':'اضغط مرة أخرى للسماح.','Choose your label printer, then press Turn on.':'اختر طابعة الملصقات ثم اضغط «تشغيل».','Printing a test label…':'جارٍ طباعة ملصق تجربة…','Test label sent to the printer.':'تم إرسال ملصق التجربة إلى الطابعة.','The connection was lost.':'انقطع الاتصال.','Close and open the app.':'أغلق التطبيق وافتحه.','Auto print is paused.':'الطباعة التلقائية متوقفة مؤقتاً.','Press Turn on to start it again.':'اضغط «تشغيل» لتعمل من جديد.',
+'To press Print and go straight to the printer window, use the installed app.':'للانتقال مباشرة إلى نافذة الطباعة، استخدم التطبيق المثبّت.','Install on this computer':'ثبّت على هذا الكمبيوتر','Open the installed app':'افتح التطبيق المثبّت','That did not work.':'لم ينجح ذلك.','Try again from the Claude desktop app.':'حاول مرة أخرى من تطبيق Claude على الكمبيوتر.','Auto print':'طباعة تلقائية','On hold':'محجوز','On hold for':'محجوز لـ','Hold':'حجز','Release':'إلغاء الحجز','Hold for a customer':'حجز لعميل','Hold boxes for a customer':'حجز صناديق لعميل','Tick the boxes to hold.':'حدد الصناديق المراد حجزها.','Tick all':'تحديد الكل','Customer name':'اسم العميل','No boxes ticked':'لم يتم تحديد صناديق','Tick at least one box.':'حدد صندوقاً واحداً على الأقل.','Type the customer name.':'اكتب اسم العميل.','All sold':'تم بيع الكل','Release all':'إلغاء حجز الكل','Tap again':'اضغط مرة أخرى','On hold. Tap again':'محجوز. اضغط مرة أخرى','No free boxes.':'لا توجد صناديق متاحة.','Nothing on hold.':'لا يوجد شيء محجوز.','Press Hold boxes for a customer to start.':'اضغط «حجز صناديق لعميل» للبدء.','Available':'متاح','Available now':'المتاح الآن','Options':'خيارات','Tap a box to sell, hold, print or edit it.':'اضغط على أي صندوق لبيعه أو حجزه أو طباعته أو تعديله.','Make the invoice':'اعمل الفاتورة','One customer':'عميل واحد','By date':'حسب التاريخ','Customer':'العميل','Boxes':'الصناديق','Price per m²':'سعر المتر المربع','Price':'السعر','Currency':'العملة','Use the first price for all':'نفس السعر الأول للكل','Total':'الإجمالي','The price is only on this invoice.':'السعر في هذه الفاتورة فقط.','It is not saved.':'ولا يتم حفظه.','No customer yet.':'لا يوجد عميل بعد.','Hold boxes for a customer first, then make the invoice here.':'احجز صناديق لعميل أولاً، ثم اعمل الفاتورة من هنا.','Type a price for every line, or leave them all empty.':'اكتب السعر لكل سطر، أو اترك كل الأسعار فارغة.','Type the price as a number, like 85 or 85.5.':'اكتب السعر كرقم، مثل 85 أو 85.5.','Which invoice':'نوع الفاتورة','What to add':'ماذا تضيف','Printing':'الطباعة','Prints by itself on your Mac:':'يُطبع تلقائياً على الماك:','Printer':'الطابعة','Turn on':'تشغيل','Turn off':'إيقاف','Print a test label':'اطبع ملصق تجربة','When this is on, labels saved on your iPhone print here by themselves.':'عند التشغيل، الملصقات المحفوظة على الآيفون تُطبع هنا تلقائياً.','On.':'تعمل الآن.','Keep this app open and the Mac awake.':'اترك التطبيق مفتوحاً والماك يعمل.','Off.':'متوقفة.','Labels from your iPhone will not print here.':'ملصقات الآيفون لن تُطبع هنا.','Auto print needs full access to use your printer.':'الطباعة التلقائية تحتاج إلى إذن كامل لاستخدام الطابعة.','Press again to allow it.':'اضغط مرة أخرى للسماح.','Choose your label printer, then press Turn on.':'اختر طابعة الملصقات ثم اضغط «تشغيل».','Printing a test label…':'جارٍ طباعة ملصق تجربة…','Test label sent to the printer.':'تم إرسال ملصق التجربة إلى الطابعة.','The connection was lost.':'انقطع الاتصال.','Close and open the app.':'أغلق التطبيق وافتحه.','Auto print is paused.':'الطباعة التلقائية متوقفة مؤقتاً.','Press Turn on to start it again.':'اضغط «تشغيل» لتعمل من جديد.',
 'Your saved data is taking long to load.':'تحميل بياناتك يستغرق وقتاً طويلاً.','Check your internet.':'تأكد من الإنترنت.','Saving is off in this view.':'الحفظ متوقف هنا.','Sign in to Claude to keep your products.':'سجّل الدخول إلى Claude لحفظ منتجاتك.','The connection to your saved data was lost.':'انقطع الاتصال ببياناتك.','Reload the page.':'أعد تحميل الصفحة.',
 'This list is private.':'هذه القائمة خاصة.','Open the full link you were sent, or type the code here.':'افتح الرابط الكامل الذي وصلك، أو اكتب الكود هنا.','This link is not right.':'هذا الرابط غير صحيح.','No connection.':'لا يوجد اتصال.','Code':'الكود','Open':'فتح','Try again':'حاول مرة أخرى','What you added on this device before is now in the shared list.':'ما أضفته على هذا الجهاز من قبل أصبح في القائمة المشتركة.',
 'Print label':'اطبع الملصق','Close':'إغلاق','Tap Print label.':'اضغط «اطبع الملصق».','In the menu that opens, scroll down and tap Print.' :'في القائمة التي تفتح، انزل واضغط Print.','Keep the paper size on A4, with your A6 sheet in the middle of the tray.':'اترك مقاس الورق على A4، وضع ورقة A6 في منتصف الدرج.','Press Print label to open it, then print it from there.':'اضغط «اطبع الملصق» لفتحه ثم اطبعه من هناك.','The print menu did not open.':'لم تفتح قائمة الطباعة.','iPhone printing':'الطباعة من الآيفون','Paper size your iPhone shows for the printer':'مقاس الورق الذي يظهر على الآيفون للطابعة','A4 only (HP LaserJet)':'A4 فقط (HP LaserJet)','Your label is A6 either way.':'الملصق مقاسه A6 في الحالتين.'};
 const ID='([A-Z0-9]{2,5}-\\d+)',BX='([\\d,]+ box(?:es)?, [^.]*(?:\\.\\d+)? m²)',R=(a,f)=>[new RegExp('^'+a+'$'),f],ARX=[
-R(BX+' on hold for ([^.]+)\\.',(b,n)=>`تم حجز ${L(b)} لـ ${L(n)}.`),R(BX+' marked as sold\\.',b=>`تم بيع ${L(b)}.`),R(BX+' free to sell again\\.',b=>`${L(b)} متاحة للبيع مرة أخرى.`),R(ID+' is free to sell again\\.',i=>L(i)+' متاح للبيع مرة أخرى.'),R('(\\d+) box(?:es were| was) already taken on another device\\.',n=>`${L(n)} من الصناديق تم أخذها على جهاز آخر.`),R('On hold \\((.+)\\)',n=>`محجوز (${n})`),
+R(BX+' on hold for ([^.]+)\\.',(b,n)=>`تم حجز ${L(b)} لـ ${L(n)}.`),R(BX+' marked as sold\\.',b=>`تم بيع ${L(b)}.`),R(BX+' available again\\.',b=>`${L(b)} متاحة للبيع مرة أخرى.`),R(ID+' is available again\\.',i=>L(i)+' متاح للبيع مرة أخرى.'),R('(\\d+) box(?:es were| was) already taken on another device\\.',n=>`${L(n)} من الصناديق تم أخذها على جهاز آخر.`),R('Available \\((.+)\\)',n=>`متاح (${n})`),R('On hold, (.+)',b=>'محجوز، '+L(b)),R('All, (.+)',b=>'الكل، '+L(b)),
+R('On hold \\((.+)\\)',n=>`محجوز (${n})`),
 R('In stock \\((.+)\\)',n=>`في المخزون (${n})`),R('Sold \\((.+)\\)',n=>`مباع (${n})`),R('All \\((.+)\\)',n=>`الكل (${n})`),R('Edit (.+)',x=>'تعديل '+L(x)),R('Sold (\\d.+)',d=>'مباع '+L(d)),
 R('([\\d,]+ box(?:es)?(?:, .+)?)',L),
 R(ID+' is in Products\\.',i=>L(i)+' موجود في «المنتجات».'),R('Print window opened for (.+)\\.',i=>`فُتحت نافذة الطباعة للملصق ${L(i)}.`),R('Label (.+) was sent to the printer\\.',i=>`تم إرسال الملصق ${L(i)} إلى الطابعة.`),R(ID+' is saved',i=>'تم حفظ '+L(i)),R(ID+' is back in stock\\.',i=>L(i)+' عاد إلى المخزون.'),R(ID+' marked as sold\\.',i=>`تم تحديد ${L(i)} كمباع.`),
@@ -279,7 +293,7 @@ const tr=s=>{const [,a,t,z]=s.match(/^(\s*)([\s\S]*?)(\s*)$/);if(!/[A-Za-z]|, /.
 let ar=false;try{ar=localStorage.veneerLang==='ar'}catch{}
 window.T=s=>ar?tr(s):s;window.isAr=()=>ar;
 /* box data (counts, m², cut, length, grade, dates) stays in English */
-const mine='bdi,#ktot,#klist h3,.kr,.item small:not(.tag),.item .q,#sres dd,#glist .item b,#cut option[value]:not([value=""]),#type option[value]:not([value=""]),#len option:not([value]),#grade option:not([value]),#lunit,#aprn,#names,#llist .item b,#tlist .item b,script,style,.asis';
+const mine='bdi,#ktot,#klist h3,.kr,.item small:not(.tag),.item .q,#sres dd,#glist .item b,#cut option[value]:not([value=""]),#type option[value]:not([value=""]),#len option:not([value]),#grade option:not([value]),#lunit,#aprn,#names,#icust,#icur,.pl,#llist .item b,#tlist .item b,script,style,.asis';
 const text=n=>{const p=n.parentElement;if(!p||n.__ar===n.data)return;if(p.closest(mine))return;n.__en=n.data;const t=tr(n.data);if(t!==n.data){n.__ar=t;n.data=t}};
 const attrs=e=>{for(const k of['placeholder','aria-label']){const v=e.getAttribute(k);if(!v||e['__ar'+k]===v)continue;const t=tr(v);if(t!==v){e['__en'+k]=v;e['__ar'+k]=t;e.setAttribute(k,t)}}};
 const all=(root,f,g)=>{const w=document.createTreeWalker(root,5);for(let n=root;n;n=w.nextNode())n.nodeType===3?f(n):g(n)};
@@ -359,7 +373,7 @@ const print=async(p,box,pre='')=>{const it={name:p.name,qty:fmt(p.qty),unit:p.un
 let label=null,sheet='A4';try{sheet=localStorage.veneerSheet==='A6'?'A6':'A4'}catch{}
 const a4Pdf=it=>{const {W,H,n,img,B}=layout(it),x=(210-W)/2,d=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'p',compress:true});d.setFillColor(0,0,0);
  for(let i=0;i<n;i++){if(i)d.addPage('a4','p');d.addImage(img,'PNG',x,0,W,H,'l','FAST');for(const r of B)d.rect(x+r[0],r[1],r[2],r[3],'F')}return d.output('arraybuffer')};
-queueMicrotask(()=>$('sheet4').hidden=!IOS);$('sheetsel').value=sheet;$('sheetsel').onchange=e=>{sheet=e.target.value;try{localStorage.veneerSheet=sheet}catch{}};
+queueMicrotask(()=>{if(IOS)$('asec').insertAdjacentHTML('beforeend','<button type="button" data-t="print" aria-pressed="false">Printing</button>')});$('sheetsel').value=sheet;$('sheetsel').onchange=e=>{sheet=e.target.value;try{localStorage.veneerSheet=sheet}catch{}};
 const send=async tapped=>{const {file,num}=label,m=t=>$('dmsg').textContent=t;
  if(!IOS||!navigator.canShare?.({files:[file]})){if(!tapped)return;const u=URL.createObjectURL(file);if(!window.open(u,'_blank'))location.href=u;return}
  try{await navigator.share({files:[file]});$('done').close()}
@@ -368,7 +382,7 @@ const share=async(it,box,pre)=>{
  try{label={num:it.num,file:new File([IOS&&sheet==='A4'?a4Pdf(it):makePdf(it,false)],it.num+'.pdf',{type:'application/pdf'})}}catch{return say(box,pre+'The label could not be made. Try Print again.',true)}
  $('dtitle').textContent=pre?it.num+' is saved':it.num;$('dmsg').textContent=IOS?'Tap Print label. In the menu that opens, scroll down and tap Print.'+(sheet==='A4'?' Keep the paper size on A4, with your A6 sheet in the middle of the tray.':''):'Press Print label to open it, then print it from there.';
  say(box,pre+it.num+' is in Products. You can print it again from there.');if(!$('done').open)$('done').showModal();send(false)};
-const VER='1798833500',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
+const VER='1798835885',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
  if(v===VER||u.searchParams.get('v')===v||busy||edit||$('done').open||$('title').value||$('meters').value||$('ino').value||iTouched)return;u.searchParams.set('v',v);location.replace(u)}catch{}};
 fresh();document.addEventListener('visibilitychange',()=>document.hidden||fresh());
 $('dprint').onclick=()=>send(true);$('dclose').onclick=()=>$('done').close();
@@ -454,19 +468,21 @@ let view='stock';
 const held=p=>!p.sold&&p.held?String(p.held):'',low=x=>String(x).trim().toLowerCase();
 /* choosing boxes to hold for one customer */
 let picking=false;const picked=new Set;
-const info=p=>`<b>${p.title?'Number: <bdi>'+esc(p.title)+'</bdi>':esc(p.id)}</b><small>${p.title?esc(p.id)+', ':''}<bdi>${esc(p.name)}</bdi>, ${p.cut?esc(p.cut)+' cut, ':''}${p.length?'<bdi>'+esc(p.length)+'</bdi>, ':''}${p.grade?'<bdi>'+esc(gtext(String(p.grade)))+'</bdi>, ':''}${esc(when(p.at))}</small>`;
+const bits2=(p,n=0)=>[`<bdi>${esc(p.name)}</bdi>`,p.cut&&`<span>${esc(p.cut)} cut</span>`,p.length&&`<bdi>${esc(p.length)}</bdi>`,p.grade&&`<bdi>${esc(gtext(String(p.grade)))}</bdi>`].slice(n).filter(Boolean).join(', ');
+const info=p=>`<b>${p.title?'Number: <bdi>'+esc(p.title)+'</bdi>':esc(p.id)}</b><small>${bits2(p)}</small><small class="more">${esc(p.id)}, added ${esc(when(p.at))}</small>`;
+let openId='';
 const sumUp=()=>{const a=prods.filter(p=>picked.has(p.id));$('hsum').textContent=a.length?nbox(a)+', '+sumBy(a):'No boxes ticked'};
 const listProds=()=>{let gone=0;for(const i of picked){const p=prods.find(x=>x.id===i);if(!p||p.sold||p.held){picked.delete(i);if(picking&&!$('hsave').disabled)gone++}}if(gone)say('hmsg',(gone===1?'1 box was':gone+' boxes were')+' already taken on another device.',true);
  $('show').hidden=$('hgo').hidden=picking;$('htop').hidden=$('hbar').hidden=!picking;if(picking)sumUp();
- const hs=prods.filter(held);if(!picking)$('hgo').hidden=!prods.some(p=>!p.sold&&!p.held);
- const q=digits($('q').value).toLowerCase(),n=prods.filter(p=>p.sold).length,cnt={stock:prods.length-n,hold:hs.length,sold:n,all:prods.length};
- for(const b of $('show').children){b.setAttribute('aria-pressed',!q&&b.dataset.v===view);b.textContent={stock:'In stock',hold:'On hold',sold:'Sold',all:'All'}[b.dataset.v]+(ready?' ('+cnt[b.dataset.v]+')':'')}
- const grp=!picking&&!q&&view==='hold',a=prods.filter(p=>picking&&(p.sold||p.held)?false:!q?picking||view==='all'||(view==='hold'?!!held(p):!!p.sold===(view==='sold')):p.id.toLowerCase().includes(q)||[p.title&&'number: '+p.title,p.name,p.length,p.grade&&gtext(String(p.grade)),p.cut&&p.cut+' cut',p.held].join(' ').toLowerCase().includes(q)).sort((x,y)=>(grp&&low(x.held).localeCompare(low(y.held)))||(!q&&!picking&&view==='sold'?(y.sold||0)-(x.sold||0):(y.at||0)-(x.at||0)));
+ const hs=prods.filter(held);if(!picking)$('hgo').hidden=view==='sold'||!prods.some(p=>!p.sold&&!p.held);$('ptip').hidden=picking||!prods.length;
+ const q=digits($('q').value).toLowerCase(),n=prods.filter(p=>p.sold).length,cnt={stock:prods.length-n-hs.length,hold:hs.length,sold:n,all:prods.length};
+ for(const b of $('show').children){b.setAttribute('aria-pressed',!q&&b.dataset.v===view);b.textContent={stock:'Available',hold:'On hold',sold:'Sold'}[b.dataset.v]+(ready?' ('+cnt[b.dataset.v]+')':'')}
+ const grp=!picking&&!q&&view==='hold',a=prods.filter(p=>picking&&(p.sold||p.held)?false:!q?picking||view==='all'||(view==='hold'?!!held(p):view==='sold'?!!p.sold:!p.sold&&!p.held):p.id.toLowerCase().includes(q)||[p.title&&'number: '+p.title,p.name,p.length,p.grade&&gtext(String(p.grade)),p.cut&&p.cut+' cut',p.held].join(' ').toLowerCase().includes(q)).sort((x,y)=>(grp&&low(x.held).localeCompare(low(y.held)))||(!q&&!picking&&view==='sold'?(y.sold||0)-(x.sold||0):(y.at||0)-(x.at||0)));
  let last=null;listProds.a=a;
  $('plist').innerHTML=a.slice(0,shown).map(p=>{if(picking)return `<label class="item"><input type="checkbox" value="${esc(p.id)}"${picked.has(p.id)?' checked':''}><div>${info(p)}</div><div class="q">${esc(fmt(+p.qty||0))} ${esc(p.unit)}</div></label>`;
-  let h='';if(grp&&low(p.held)!==last){last=low(p.held);const g=hs.filter(x=>low(x.held)===last);h=`<div class="ghead"><div><h3><bdi>${esc(p.held)}</bdi></h3><p><bdi>${nbox(g)}, ${esc(sumBy(g))}</bdi></p></div><div data-g="${esc(last)}"><button type="button" data-b="sold">All sold</button><button type="button" data-b="free">Release all</button></div></div>`}
-  return h+`<div class="item${p.sold?' isold':''}"><div>${info(p)}${p.sold?`<br><small class="tag">Sold ${esc(when(p.sold))}</small>${p.held?'<small class="tag">, <bdi>'+esc(p.held)+'</bdi></small>':''}`:held(p)?`<br><small class="tag held">On hold for <bdi>${esc(p.held)}</bdi>, ${esc(when(p.heldAt))}</small>`:''}</div><div class="q">${esc(fmt(+p.qty||0))} ${esc(p.unit)}</div><div class="acts${p.sold?'':' a5'}" data-id="${esc(p.id)}"><button data-a="sold">${p.sold?'Not sold':'Sold'}</button>${p.sold?'':`<button data-a="hold">${held(p)?'Release':'Hold'}</button>`}<button data-a="print">Print</button><button data-a="edit">Edit</button><button data-a="del" class="del">Delete</button></div></div>`}).join('')
-  ||`<div class="empty">${!ready?'Loading your products…':q?'No product matches that.':view==='sold'?'Nothing sold yet. Press Sold on a product and it moves here.':picking?'No free boxes.':view==='hold'?'Nothing on hold. Press Hold boxes for a customer to start.':prods.length&&view==='stock'?'Everything is sold.':'No products yet. Each label you save shows up here.'}</div>`;
+  let h='';if(grp&&low(p.held)!==last){last=low(p.held);const g=hs.filter(x=>low(x.held)===last);h=`<div class="ghead"><div><h3><bdi>${esc(p.held)}</bdi></h3><p><bdi>${nbox(g)}, ${esc(sumBy(g))}</bdi></p></div><div data-g="${esc(last)}"><button type="button" class="go" data-b="inv">Invoice</button><button type="button" data-b="sold">All sold</button><button type="button" data-b="free">Release all</button></div></div>`}
+  return h+`<div class="item${p.sold?' isold':''}${openId===p.id?' open':''}" data-row="${esc(p.id)}"><div>${info(p)}${p.sold?`<small class="tag">Sold ${esc(when(p.sold))}</small>${p.held?'<small class="tag">, <bdi>'+esc(p.held)+'</bdi></small>':''}`:held(p)?`<small class="tag held">On hold for <bdi>${esc(p.held)}</bdi>, ${esc(when(p.heldAt))}</small>`:''}</div><div class="q">${esc(fmt(+p.qty||0))} ${esc(p.unit)}</div><button type="button" class="chev" data-a="open" aria-label="Options" aria-expanded="${openId===p.id}"></button><div class="acts${p.sold?'':' a5'}" data-id="${esc(p.id)}"><button data-a="sold"${p.sold?'':' class="go"'}>${p.sold?'Not sold':'Mark as sold'}</button>${p.sold?'':`<button data-a="hold">${held(p)?'Release':'Hold'}</button>`}<button data-a="print">Print</button><button data-a="edit">Edit</button><button data-a="del" class="del">Delete</button></div></div>`}).join('')
+  ||`<div class="empty">${!ready?'Loading your products…':q?'No product matches that.':view==='sold'?'Nothing sold yet. Press Sold on a product and it moves here.':picking?'No free boxes.':view==='hold'?'Nothing on hold. Press Hold boxes for a customer to start.':prods.length&&view==='stock'?(hs.length?'No free boxes.':'Everything is sold.'):'No products yet. Each label you save shows up here.'}</div>`;
  $('more').hidden=a.length<=shown};
 const listTypes=()=>{$('tlist').innerHTML=types.map(t=>{const mine=prods.filter(p=>p.typeId===t.id&&!p.sold),sum={};mine.forEach(p=>sum[p.unit]=(sum[p.unit]||0)+(+p.qty||0));
   return `<div class="item"><div><b dir="auto" style="text-align:left">${esc(t.name)}</b><small>Code ${esc(t.code)}, ${mine.length} in stock</small></div><div class="q">${esc(Object.entries(sum).map(([u,n])=>fmt(n)+' '+u).join(' + '))}</div><div class="acts" data-id="${esc(t.id)}"><button data-a="label">New label</button><button data-a="edit">Edit</button><button data-a="del" class="del">Delete</button></div></div>`}).join('')
@@ -512,17 +528,17 @@ $('hbar').onsubmit=async e=>{e.preventDefault();const b=$('hsave');if(b.disabled
  try{const d=await many(ids,v=>v.sold||v.held?null:{...v,held:n,heldAt:t}),miss=ids.length-d.length;pick(false);view=d.length?'hold':'stock';listProds();
   say('pmsg',(miss?(miss===1?'1 box was':miss+' boxes were')+' already taken on another device. ':'')+(d.length?nbox(d)+', '+sumBy(d)+' on hold for '+n+'.':''),!!miss);scrollTo(0,0)}
  catch(x){say('hmsg',failed(x),true)}b.disabled=false};
-const group=async b=>{const g=b.parentNode.dataset.g,sell=b.dataset.b==='sold';if(!sure(b,'Tap again',sell?'All sold':'Release all'))return;b.disabled=true;say('pmsg','Saving…');const t=Date.now();
- try{const d=await many(prods.filter(p=>held(p)&&low(p.held)===g).map(p=>p.id),v=>v.sold||!v.held||low(v.held)!==g?null:sell?{...v,sold:t}:unhold(v));say('pmsg',nbox(d)+', '+sumBy(d)+(sell?' marked as sold.':' free to sell again.'))}
+const group=async b=>{const g=b.parentNode.dataset.g;if(b.dataset.b==='inv')return toInv(g,'');const sell=b.dataset.b==='sold';if(!sure(b,'Tap again',sell?'All sold':'Release all'))return;b.disabled=true;say('pmsg','Saving…');const t=Date.now();
+ try{const d=await many(prods.filter(p=>held(p)&&low(p.held)===g).map(p=>p.id),v=>v.sold||!v.held||low(v.held)!==g?null:sell?{...v,sold:t}:unhold(v));say('pmsg',nbox(d)+', '+sumBy(d)+(sell?' marked as sold.':' available again.'));if(sell&&d.length){const n=document.createElement('button');n.type='button';n.className='go';n.style='display:block;margin-top:8px';n.textContent='Make the invoice';n.onclick=()=>toInv(g,ymd(t));$('pmsg').append(n)}}
  catch(x){b.disabled=false;say('pmsg',failed(x),true)}};
 const act=async(e,box)=>{const b=e.target.closest('button');if(!b)return;const p=prods.find(x=>x.id===b.parentNode.dataset.id);if(!p)return;
  if(b.dataset.a==='print')return print(p,box);
  if(b.dataset.a==='hold'){if(!held(p)){pick(true);picked.add(p.id);say('pmsg','');listProds();location.hash='products';return}
-  b.disabled=true;try{await many([p.id],v=>v.sold?null:unhold(v));say(box,p.id+' is free to sell again.')}catch(x){b.disabled=false;say(box,failed(x),true)}return}
- if(b.dataset.a==='sold'){if(held(p)&&!sure(b,'On hold. Tap again',box==='smsg'?'Mark as sold':'Sold'))return;b.disabled=true;const {sold,...rest}=bare(p);try{await put('products',p.id,sold?rest:{...rest,sold:Date.now()});say(box,sold?p.id+' is back in stock.':p.id+' marked as sold.'+(box==='smsg'?'':' To undo, open Sold and press Not sold.'))}catch(x){b.disabled=false;say(box,failed(x),true)}return}
+  b.disabled=true;try{await many([p.id],v=>v.sold?null:unhold(v));say(box,p.id+' is available again.')}catch(x){b.disabled=false;say(box,failed(x),true)}return}
+ if(b.dataset.a==='sold'){if(held(p)&&!sure(b,'On hold. Tap again','Mark as sold'))return;b.disabled=true;const {sold,...rest}=bare(p);try{await put('products',p.id,sold?rest:{...rest,sold:Date.now()});say(box,sold?p.id+' is back in stock.':p.id+' marked as sold.'+(box==='smsg'?'':' To undo, open Sold and press Not sold.'))}catch(x){b.disabled=false;say(box,failed(x),true)}return}
  if(b.dataset.a==='edit'){edit=p;$('ftitle').textContent='Edit '+p.id;$('save').textContent='Save and print again';$('cancel').hidden=false;if(types.some(t=>t.id===p.typeId))$('type').value=p.typeId;$('num').value=p.id;$('type').disabled=true;$('meters').value=p.qty;$('title').value=p.title||'';editLen=p.length||'';editG=p.grade||'';$('cut').value=p.cut||'';fillLens();fillGrades();$('save').disabled=false;say('msg','');location.hash='label';return preview()}
  if(sure(b))try{await drop('products',p.id);if(edit?.id===p.id)reset();say(box,p.id+' deleted.')}catch(x){say(box,failed(x),true)}};
-$('plist').onclick=e=>{const g=e.target.closest('[data-b]');return g?group(g):picking?0:act(e,'pmsg')};
+$('plist').onclick=e=>{const g=e.target.closest('[data-b]');if(g)return group(g);if(picking)return;if(e.target.closest('.acts'))return act(e,'pmsg');const w=e.target.closest('[data-row]');if(w){openId=openId===w.dataset.row?'':w.dataset.row;$('plist').querySelectorAll('[data-row]').forEach(x=>{const o=x.dataset.row===openId;x.classList.toggle('open',o);x.querySelector('.chev').setAttribute('aria-expanded',o)})}};
 $('show').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;$('q').value='';shown=60;listProds()};
 $('q').oninput=()=>{shown=60;listProds()};$('more').onclick=()=>{shown+=60;listProds()};
 
@@ -573,7 +589,7 @@ const found=code=>{camOff();sid=code;sLast='';say('smsg','');navigator.vibrate?.
 const showBox=()=>{$('sview').hidden=!!sid;$('sres').hidden=!sid;if(!sid)return;const p=prods.find(x=>x.id===sid),next='<button type="button" class="go" id="snext">Scan next box</button>';
  if(!p)return $('sres').innerHTML=`<h3>${esc(sid)}</h3><p style="margin:0;font-size:21px">This box is not in your list. It may have been deleted.</p>${next}`;
  const row=(k,v)=>v?`<dt>${k}</dt><dd><bdi>${esc(v)}</bdi></dd>`:'';
- $('sres').innerHTML=`<h3>${p.title?'Number: <bdi>'+esc(p.title)+'</bdi>':esc(p.id)}</h3><span id="sstate" class="${p.sold?'out':held(p)?'held':''}">${p.sold?'Sold '+esc(when(p.sold)):held(p)?'On hold for <bdi>'+esc(p.held)+'</bdi>':'In stock'}</span><dl>${row('Wood',p.name)}${row('Cut',p.cut)}${row('Length',p.length)}${row('Grade',p.grade&&gtext(String(p.grade)).replace(/^Grade /,''))}${row('Size',fmt(+p.qty||0)+' '+p.unit)}${row('Product',p.id)}${row('Added',when(p.at))}</dl><div class="sb" data-id="${esc(p.id)}"><button type="button" data-a="sold" style="grid-column:1/-1">${p.sold?'Not sold':'Mark as sold'}</button>${p.sold?'':`<button type="button" data-a="hold" style="grid-column:1/-1">${held(p)?'Release':'Hold for a customer'}</button>`}<button type="button" data-a="print">Print</button><button type="button" data-a="edit">Edit</button>${next}</div>`};
+ $('sres').innerHTML=`<h3>${p.title?'Number: <bdi>'+esc(p.title)+'</bdi>':esc(p.id)}</h3><span id="sstate" class="${p.sold?'out':held(p)?'held':''}">${p.sold?'Sold '+esc(when(p.sold)):held(p)?'On hold for <bdi>'+esc(p.held)+'</bdi>':'Available'}</span><dl>${row('Wood',p.name)}${row('Cut',p.cut)}${row('Length',p.length)}${row('Grade',p.grade&&gtext(String(p.grade)).replace(/^Grade /,''))}${row('Size',fmt(+p.qty||0)+' '+p.unit)}${row('Product',p.id)}${row('Added',when(p.at))}</dl><div class="sb" data-id="${esc(p.id)}"><button type="button" data-a="sold" style="grid-column:1/-1">${p.sold?'Not sold':'Mark as sold'}</button>${p.sold?'':`<button type="button" data-a="hold" style="grid-column:1/-1">${held(p)?'Release':'Hold for a customer'}</button>`}<button type="button" data-a="print">Print</button><button type="button" data-a="edit">Edit</button>${next}</div>`};
 const loop=async me=>{const v=$('svid'),T=[0,0,18,0,0,-18,0,0,36,0,0,-36];let n=0;while(me===sAsk&&stream){if(!onScan())return camOff();
   if(v.videoWidth&&ready)try{const c=await readCode(v,v.videoWidth,v.videoHeight,1600,T[n++%12]);if(me!==sAsk)return;if(c&&(prods.some(p=>p.id===c)||c===sLast))return found(c);if(c)sLast=c}catch(e){if(me===sAsk){camOff();help('The barcode reader did not load. Check your internet and try again.')}return}
   await new Promise(r=>setTimeout(r,60))}};
@@ -596,54 +612,87 @@ const stock=free=>{const W=new Map;for(const p of prods){if(p.sold||free&&p.held
   w.all.push(p);if(!w.rows.has(r))w.rows.set(r,{cut:p.cut||'',len:p.length||'',grade:g,all:[]});w.rows.get(r).all.push(p)}
  return [...W.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(w=>({...w,rows:[...w.rows.values()].sort((a,b)=>b.all.length-a.all.length||a.cut.localeCompare(b.cut)||a.grade.localeCompare(b.grade))}))};
 const nbox=a=>fmt(a.length)+(a.length===1?' box':' boxes');
-const showStock=()=>{const ws=stock(),a=prods.filter(p=>!p.sold);const h=a.filter(held),f=a.filter(p=>!p.held);$('kshare').hidden=!f.length;$('kfree').innerHTML=h.length?`<span>Free to sell</span><bdi>${nbox(f)}, ${esc(sumBy(f)||'0 m²')}</bdi><span class="held">On hold</span><bdi class="held">${nbox(h)}, ${esc(sumBy(h))}</bdi>`:'';$('ktot').innerHTML=a.length?`<b>${nbox(a)}</b><b>${esc(sumBy(a))}</b>`:'';
+const showStock=()=>{const ws=stock(),a=prods.filter(p=>!p.sold);const h=a.filter(held),f=a.filter(p=>!p.held);$('kshare').hidden=!f.length;$('kfree').innerHTML=h.length?`<span>Available</span><bdi>${nbox(f)}, ${esc(sumBy(f)||'0 m²')}</bdi><span class="held">On hold</span><bdi class="held">${nbox(h)}, ${esc(sumBy(h))}</bdi>`:'';$('ktot').innerHTML=a.length?`<b>${nbox(a)}</b><b>${esc(sumBy(a))}</b>`:'';
  $('klist').innerHTML=ws.map(w=>`<h3><bdi>${esc(w.name)}</bdi><span>${nbox(w.all)}, ${esc(sumBy(w.all))}</span></h3>`+w.rows.map(r=>`<div class="kr"><div>${[r.cut&&`<span>${esc(r.cut)} cut</span>`,r.len&&`<bdi>${esc(r.len)}</bdi>`,r.grade&&`<bdi>${esc(r.grade)}</bdi>`].filter(Boolean).join(', ')||'No details'}${(n=>n?`<br><small style="text-align:inherit;color:var(--held)">${n} on hold</small>`:'')(r.all.filter(held).length)}</div><b>${nbox(r.all)}<small>${esc(sumBy(r.all))}</small></b></div>`).join('')).join('')||`<div class="empty">${ready?'Nothing in stock.':'Loading your stock…'}</div>`};
-$('kshare').onclick=async()=>{const a=prods.filter(p=>!p.sold&&!p.held),c=', ',t=[T(prods.some(held)?'Free to sell':'In stock now')+' ('+T(when(Date.now()))+'): '+T(nbox(a)+', '+sumBy(a)),...stock(true).map(w=>'\n*'+w.name+'*: '+T(nbox(w.all)+', '+sumBy(w.all))+'\n'+w.rows.map(r=>'- '+([r.cut&&T(r.cut+' cut'),r.len,r.grade&&T(r.grade)].filter(Boolean).join(c)||T('No details'))+': '+T(nbox(r.all)+', '+sumBy(r.all))).join('\n'))].join('\n');
+$('kshare').onclick=async()=>{const a=prods.filter(p=>!p.sold&&!p.held),c=', ',t=[T(prods.some(held)?'Available now':'In stock now')+' ('+T(when(Date.now()))+'): '+T(nbox(a)+', '+sumBy(a)),...stock(true).map(w=>'\n*'+w.name+'*: '+T(nbox(w.all)+', '+sumBy(w.all))+'\n'+w.rows.map(r=>'- '+([r.cut&&T(r.cut+' cut'),r.len,r.grade&&T(r.grade)].filter(Boolean).join(c)||T('No details'))+': '+T(nbox(r.all)+', '+sumBy(r.all))).join('\n'))].join('\n');
  if(IOS&&navigator.share)try{await navigator.share({text:t});return say('kmsg','')}catch(e){if(e?.name==='AbortError')return}
  try{await navigator.clipboard.writeText(t);say('kmsg','Copied. Paste it in WhatsApp or anywhere.')}catch{say('kmsg','The list could not be shared. Try again.',true)}};
 
 /* invoice: every box saved between two dates, on A4 */
 let co={},iTouched=false,iFile=null;
 const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const iRows=()=>{const a=$('ifrom').value,b=$('ito').value;if(!a||!b)return[];
- return prods.filter(p=>p.at&&ymd(p.at)>=a&&ymd(p.at)<=b).sort((x,y)=>String(x.title||x.id).localeCompare(String(y.title||y.id),'en',{numeric:true})||(x.at-y.at))};
+/* one customer: what they hold now, or what they took on one day. Prices live only on this page */
+let iMode='',iC='',iS='';const iPrice={};try{$('icur').value=localStorage.veneerCur||'EGP'}catch{}
+const toInv=(c,d)=>{iMode='cust';iC=c;iS=d;say('imsg','');location.hash='invoice';iShow()};
+const iKey=p=>[low(p.name),p.cut||'',p.length||'',p.grade||''].join('|'),pKey=k=>iC+'>'+k;
+const mine2=()=>prods.filter(p=>p.held&&low(p.held)===iC);
+const priceOf=p=>{const v=iPrice[pKey(iKey(p))];return v?parse(v):0};
+const amount=p=>Math.round((+p.qty||0)*priceOf(p)*100)/100;
+const money=n=>n.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
+/* '' no prices, 'ok' all there, 'some' a few missing, 'bad' not a number */
+const priced=a=>{const v=[...new Set(a.map(iKey))].map(k=>iPrice[pKey(k)]||'');return v.every(x=>!x)?'':v.some(x=>x&&!(parse(x)>0))?'bad':v.some(x=>!x)?'some':'ok'};
+const total=a=>Math.round(a.reduce((t,p)=>t+amount(p),0)*100)/100;
+const opts=(el,a,v)=>{const h=a.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('');if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}el.value=v};
+const iCust=()=>{const C=new Map;for(const p of prods)if(p.held){const k=low(p.held),o=C.get(k)||{n:String(p.held),h:0,t:0};if(!p.sold)o.h=1;o.t=Math.max(o.t,p.sold||p.heldAt||0);C.set(k,o)}
+ const list=[...C].sort((a,b)=>b[1].h-a[1].h||b[1].t-a[1].t);if(!iMode&&ready)iMode=list.length?'cust':'dates';const on=iMode==='cust';
+ for(const b of $('imode').children)b.setAttribute('aria-pressed',b.dataset.m===(iMode||'cust'));
+ $('inone').hidden=!on||!!list.length||!ready;$('iform').hidden=on&&!list.length;$('iwho').hidden=!on;$('iwhen').hidden=on;if(!on||!list.length)return;
+ if(!C.has(iC)){iC=list[0][0];iS=''}opts($('icust'),list.map(([k,o])=>[k,o.n]),iC);
+ const m=mine2(),h=m.filter(p=>!p.sold),days=[...new Set(m.filter(p=>p.sold).map(p=>ymd(p.sold)))].sort().reverse(),S=[];
+ if(h.length)S.push(['hold','On hold, '+nbox(h)]);for(const d of days){const x=m.filter(p=>p.sold&&ymd(p.sold)===d);S.push([d,'Sold '+when(x[0].sold)+', '+nbox(x)])}if(S.length>1)S.push(['all','All, '+nbox(m)]);
+ if(!S.some(x=>x[0]===iS))iS=S[0][0];opts($('iset'),S,iS);$('iwhich').hidden=S.length<2;
+ const a=iRows(),G=new Map;for(const p of a){const k=iKey(p);G.set(k,[...(G.get(k)||[]),p])}
+ const gs=[...G].sort((x,y)=>String(x[1][0].name).localeCompare(String(y[1][0].name))||y[1].length-x[1].length),sig=JSON.stringify([iC,iS,gs.map(([k,x])=>[k,x.map(p=>p.id+p.qty)])]);
+ if($('ilines').dataset.s!==sig){$('ilines').dataset.s=sig;$('ilines').innerHTML=gs.map(([k,x])=>{const p=x[0];return `<div class="pl"><div><b><bdi>${esc(p.name)}</bdi></b><small>${bits2(p,1)}</small><small>${nbox(x)}, ${esc(sumBy(x))}</small></div><input inputmode="decimal" enterkeyhint="done" placeholder="Price" aria-label="Price per m²" data-k="${esc(k)}" value="${esc(iPrice[pKey(k)]||'')}"><output></output></div>`}).join('')}
+ for(const el of $('ilines').querySelectorAll('input')){const t=total(G.get(el.dataset.k)||[]);el.nextElementSibling.textContent=t>0?$('icur').value+' '+money(t):''}
+ $('isame').hidden=gs.length<2||!(parse(iPrice[pKey(gs[0][0])]||'')>0)||gs.every(([k])=>iPrice[pKey(k)]===iPrice[pKey(gs[0][0])])};
+$('imode').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(m){iMode=m;say('imsg','');iShow()}};
+$('ihold').onclick=()=>{pick(true);listProds();location.hash='products'};
+$('isame').onclick=()=>{const a=[...$('ilines').querySelectorAll('input')];a.forEach(x=>{x.value=a[0].value;iPrice[pKey(x.dataset.k)]=a[0].value.trim()});say('imsg','');iShow()};
+const byNum=(x,y)=>String(x.title||x.id).localeCompare(String(y.title||y.id),'en',{numeric:true})||(x.at-y.at);
+const iRows=()=>{if(iMode==='cust')return mine2().filter(p=>iS==='all'||(iS==='hold'?!p.sold:p.sold&&ymd(p.sold)===iS)).sort(byNum);
+ const a=$('ifrom').value,b=$('ito').value;if(!a||!b)return[];
+ return prods.filter(p=>p.at&&ymd(p.at)>=a&&ymd(p.at)<=b).sort(byNum)};
 const sumBy=a=>{const o={};for(const p of a)o[p.unit]=(o[p.unit]||0)+(+p.qty||0);return Object.entries(o).map(([u,n])=>fmt(n)+' '+u).join(' + ')};
-const iPages=(rows,s,only)=>{const P=14,R=196,bot=280,rh=6.7,out=[];let c,y,n=0;
- const cols=[['Number',14,28,0],['Product',45,28,0],['Wood',76,32,0],['Cut',111,20,0],['Length',134,28,0],['Grade',165,14,0],['m²',196,16,1]];
+const iPages=(rows,s,only)=>{const P=14,R=196,bot=280,rh=6.7,out=[];let c,y,n=0;const who=iMode==='cust'?$('icust').selectedOptions[0]?.textContent||'':'',pr=who&&priced(rows)==='ok',cu=$('icur').value;
+ const cols=pr?[['Number',14,19,0],['Product',34,23,0],['Wood',58,24,0],['Cut',83,17,0],['Length',101,24,0],['Grade',126,13,0],['m²',156,14,1],['Price',172,14,1],['Amount',196,23,1]]:[['Number',14,28,0],['Product',45,28,0],['Wood',76,32,0],['Cut',111,20,0],['Length',134,28,0],['Grade',165,14,0],['m²',196,16,1]];
  const put=(t,mm,x,y,w,o={})=>{t=String(t);c.textAlign=o.r?'right':'left';fit(c,t,mm,w,o.b?700:400);c.fillText(t,x,y)},rule=(y,h=.3)=>c.fillRect(P,y,R-P,h);
  const head=()=>{c.fillRect(P,y,R-P,8);c.fillStyle='#fff';for(const [t,x,w,r] of cols)put(t,3.7,x+(r?-1.5:1.5),y+5.4,w,{b:1,r});c.fillStyle='#000';y+=8};
  const page=()=>{const cv=document.createElement('canvas');cv.width=Math.round(210*s);cv.height=Math.round(297*s);c=cv.getContext('2d');c.scale(s,s);c.fillStyle='#fff';c.fillRect(0,0,210,297);c.fillStyle='#000';c.textBaseline='alphabetic';c.direction='ltr';out.push(cv);y=P};
  page();if(LOGO.black.naturalWidth)c.drawImage(LOGO.black,P,P,24,24);if(co.name){put(co.name,6.2,43,24,95,{b:1});put(co.line||'',4.2,43,31,95)}
  put('INVOICE',9.5,R,24,54,{b:1,r:1});if($('ino').value.trim())put('No. '+$('ino').value.trim(),4.4,R,31,54,{r:1});
- rule(43,.6);put('Invoice date',3.6,P,49.5,50);put(when(Date.now()),4.6,P,55.5,50,{b:1});
+ rule(43,.6);put('Invoice date',3.6,P,49.5,50);put(when(Date.now()),4.6,P,55.5,50,{b:1});if(who){put('Customer',3.6,76,49.5,50);put(who,4.6,76,55.5,118,{b:1})}
  y=61;head();
  for(const p of rows){if(y+rh>bot){if(only)return out;page();head()}
-  const q=+p.qty||0,v=[p.title||'',p.id,p.name,p.cut||'',p.length||'',p.grade||'',fmt(q)+(p.unit==='m²'?'':' '+p.unit)];
+  const q=+p.qty||0,v=[p.title||'',p.id,p.name,p.cut||'',p.length||'',p.grade||'',fmt(q)+(p.unit==='m²'?'':' '+p.unit),...(pr?[money(priceOf(p)),money(amount(p))]:[])];
   cols.forEach(([t,x,w,r],i)=>put(v[i],3.9,x+(r?-1.5:1.5),y+4.75,w,{r,b:i===0}));y+=rh;rule(y-.1,.15)}
- if(y+18>bot+5){if(only)return out;page()}
+ if(y+(pr?34:18)>bot+5){if(only)return out;page()}
  y+=3;rule(y,.6);y+=7.5;put('Total boxes',4.4,P+1.5,y,40);put(rows.length,5.6,48,y,40,{b:1});put('Total size',4.4,120,y,30);put(sumBy(rows),5.6,R-1.5,y,50,{b:1,r:1});
+ if(pr){y+=5;c.fillRect(P,y,R-P,13);c.fillStyle='#fff';put('TOTAL',6,P+3,y+8.7,50,{b:1});put(cu+' '+money(total(rows)),7.5,R-3,y+9.2,120,{b:1,r:1});c.fillStyle='#000'}
  out.forEach((cv,i)=>{c=cv.getContext('2d');if(out.length>1)put('Page '+(i+1)+' of '+out.length,3.4,R,290,40,{r:1})});return out};
 const iShow=()=>{if(!iTouched&&ready){const t=ymd(Date.now()),l=Math.max(0,...prods.map(p=>p.at||0)),d=!l||prods.some(p=>p.at&&ymd(p.at)===t)?t:ymd(l);$('ifrom').value=$('ito').value=d}
- const a=iRows(),bad=$('ifrom').value>$('ito').value;
- $('isum').textContent=!ready?'Loading your boxes…':!$('ifrom').value||!$('ito').value?'Choose both dates.':bad?'The From date is after the To date.':a.length?`${a.length} ${a.length===1?'box':'boxes'}, ${sumBy(a)}`:'No boxes on these dates.';
+ iCust();const a=iRows(),cm=iMode==='cust',bad=!cm&&$('ifrom').value>$('ito').value,ok=cm&&priced(a)==='ok';$('itot').hidden=!ok;if(ok)$('itot').lastElementChild.textContent=$('icur').value+' '+money(total(a));
+ $('isum').textContent=!ready?'Loading your boxes…':!cm&&(!$('ifrom').value||!$('ito').value)?'Choose both dates.':bad?'The From date is after the To date.':a.length?`${a.length} ${a.length===1?'box':'boxes'}, ${sumBy(a)}`:'No boxes on these dates.';
  $('imk').disabled=!a.length;
  $('icv').hidden=!a.length;if(a.length&&!$('v-invoice').hidden){const p=iPages(a,6,true)[0],v=$('icv');v.width=p.width;v.height=p.height;v.getContext('2d').drawImage(p,0,0)}};
-$('iform').oninput=e=>{const i=e.target;if(i.type==='date'){iTouched=true;if(i.id==='ifrom'&&i.value&&(!$('ito').value||$('ito').value<i.value))$('ito').value=i.value}say('imsg','');iShow()};
+$('iform').oninput=e=>{const i=e.target;if(i.type==='date'){iTouched=true;if(i.id==='ifrom'&&i.value&&(!$('ito').value||$('ito').value<i.value))$('ito').value=i.value}if(i.id==='icust'){iC=i.value;iS=''}if(i.id==='iset')iS=i.value;if(i.id==='icur')try{localStorage.veneerCur=i.value}catch{}if(i.dataset.k!==undefined){iPrice[pKey(i.dataset.k)]=digits(i.value);iTouched=true}say('imsg','');iShow()};
 const iSend=async()=>{const f=iFile,link=()=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
  if(dl){try{await dl.save({filename:f.name,data:await f.arrayBuffer()});return say('imsg',f.name+' is ready.')}catch(e){return say('imsg',e?.code==='declined'?'The invoice was not saved.':'The invoice could not be saved. Try again.',e?.code!=='declined')}}
  if(IOS&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return say('imsg','Done. Press Get PDF to get it again.')}
   catch(e){if(e?.name==='AbortError')return say('imsg','');say('imsg','The invoice is ready. ');const b=document.createElement('button');b.type='button';b.className='go';b.textContent='Open invoice';b.onclick=iSend;return $('imsg').append(b)}}
  link();say('imsg',f.name+' is in your Downloads.')};
-$('iform').onsubmit=async e=>{e.preventDefault();const a=iRows();if(!a.length)return;
+$('iform').onsubmit=async e=>{e.preventDefault();const a=iRows();if(!a.length)return;const pz=iMode==='cust'?priced(a):'';if(pz==='bad')return say('imsg','Type the price as a number, like 85 or 85.5.',true);if(pz==='some')return say('imsg','Type a price for every line, or leave them all empty.',true);
  $('imk').disabled=true;say('imsg','Making the invoice…');
  try{await Promise.race([Promise.all([document.fonts.load(`700 20px ${F}`,'A1'),document.fonts.load(`400 20px ${F}`,'A1'),document.fonts.load(`700 20px Cairo`,'ا'),LOGO.black.decode()]),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
   const d=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'p',compress:true});iPages(a,10).forEach((cv,i)=>{if(i)d.addPage('a4','p');d.addImage(cv.toDataURL('image/png'),'PNG',0,0,210,297,'p'+i,'FAST')});
-  const x=$('ifrom').value,z=$('ito').value;iFile=new File([d.output('arraybuffer')],`Invoice ${x}${x===z?'':' to '+z}.pdf`,{type:'application/pdf'});await iSend()}
+  const x=$('ifrom').value,z=$('ito').value;iFile=new File([d.output('arraybuffer')],iMode==='cust'?`Invoice ${$('icust').selectedOptions[0].textContent.replace(/[^\p{L}\p{N} _-]/gu,'').trim()} ${ymd(Date.now())}.pdf`:`Invoice ${x}${x===z?'':' to '+z}.pdf`,{type:'application/pdf'});await iSend()}
  catch{say('imsg','The invoice could not be made. Try again.',true)}$('imk').disabled=false};
+
+$('asec').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;for(const b of $('asec').children){const o=b.dataset.t===t;b.setAttribute('aria-pressed',o);$('a-'+b.dataset.t).hidden=!o}};
 
 /* views */
 const route=()=>{const v=['label','products','stock','scan','invoice','types'].includes(location.hash.slice(1))?location.hash.slice(1):'label';
- for(const k of['label','products','stock','scan','invoice','types'])$('v-'+k).hidden=k!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='invoice')iShow();if(v!=='scan')camOff();else if(window.scanAtOnce&&!stream&&!sid)camOn();if(v==='products'&&matchMedia('(hover:hover)').matches)$('q').focus()};
+ for(const k of['label','products','stock','scan','invoice','types'])$('v-'+k).hidden=k!==v;document.querySelectorAll('nav a,#gear').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='invoice')iShow();if(v!=='scan')camOff();else if(window.scanAtOnce&&!stream&&!sid)camOn();if(v==='products'&&matchMedia('(hover:hover)').matches)$('q').focus()};
 addEventListener('hashchange',route);
 
 /* keep a half-typed form when the page updates */
