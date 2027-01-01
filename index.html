@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffc83d"><meta name="apple-mobile-web-app-title" content="Veneer labels"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Veneer barcode labels</title>
-<meta name="claude:search" content="A barcode label maker for wood veneer stock. Pick a wood type, enter a number and the square meters, and it gives the product a number and makes a printable PDF label with a logo and a Code 128 barcode. Makes an A4 invoice PDF of all boxes between two dates. Has a searchable list of saved products to reprint or mark as sold and an add menu for wood types, lengths and grades. Bright and friendly, with large high-contrast text that is easy to read and a big label preview on wood grain. Also: inventory label app, product barcode generator.">
+<meta name="claude:search" content="A barcode label maker for wood veneer stock. Pick a wood type, enter a number and the square meters, and it gives the product a number and makes a printable PDF label with a logo and a Code 128 barcode. Scans a box's barcode with the camera or a photo to show its details and mark it sold. Makes an A4 invoice PDF of all boxes between two dates. Has a searchable list of saved products to reprint or mark as sold and an add menu for wood types, lengths and grades. Bright and friendly, with large high-contrast text that is easy to read and a big label preview on wood grain. Also: inventory label app, product barcode generator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+Bhaijaan+2:wght@600;700&family=Cairo:wght@500;700&display=swap">
 <!-- digits only, so every zero is plain; letters come from the next font in the list -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&text=0123456789&display=swap">
@@ -87,7 +87,7 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
 #auto,#inst{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px max(16px,4vw);border-bottom:1px solid var(--line);font-weight:500}
 #note{margin:0;padding:10px max(16px,4vw);background:#ffd9a0;color:#2a1a04}
 </style>
-<header><h1>Veneer barcode labels</h1><nav><a href="#label">New label</a><a href="#products">Products</a><a href="#invoice">Invoice</a><a href="#types">Add menu</a></nav></header>
+<header><h1>Veneer barcode labels</h1><nav><a href="#label">New label</a><a href="#products">Products</a><a href="#scan">Scan</a><a href="#invoice">Invoice</a><a href="#types">Add menu</a></nav></header>
 <div id="inst" hidden><span>To press Print and go straight to the printer window, use the installed app.</span><button type="button" class="go" id="instb">Install on this computer</button></div>
 <div id="auto" hidden><b>Auto print</b><label for="aprn" class="sr">Printer</label><select id="aprn"></select><button type="button" class="go" id="abtn">Turn on</button><button type="button" id="atest" hidden>Print a test label</button><span id="amsg" role="status">When this is on, labels saved on your iPhone print here by themselves.</span></div>
 <p id="note" role="status" hidden></p>
@@ -111,6 +111,7 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
 <style>#done{width:min(calc(100% - 24px),440px);border:0;border-radius:22px;padding:26px 20px 20px;background:var(--bg);color:var(--ink)}#done::backdrop{background:#0009}
 #done[open]{display:grid;gap:14px}#done h2{margin:0;font-size:32px}#done p{margin:0;font-size:21px;line-height:1.4}#done button{min-height:60px;width:100%;font-size:22px}</style>
 <dialog id="done" aria-labelledby="dtitle"><h2 id="dtitle"></h2><p id="dmsg" role="status"></p><button type="button" class="go" id="dprint">Print label</button><button type="button" id="dclose">Close</button></dialog>
+<script>window.scanAtOnce=true</script>
 <main>
 <section id="v-label">
  <form id="form" autocomplete="off">
@@ -152,6 +153,19 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
 #imk{min-height:60px;font-size:23px}
 @media(max-width:900px){#iform{grid-template-columns:1fr}}
 </style>
+<style>
+#v-scan .vh{position:absolute;width:1px;height:1px;opacity:0}#scam{position:relative;margin-top:20px;width:min(100%,640px);aspect-ratio:4/3;background:#1a120c;border-radius:18px;overflow:hidden}#scam video{width:100%;height:100%;object-fit:cover;display:block}
+#scam i{position:absolute;inset:24% 8%;border:4px solid #ffc83d;border-radius:14px;pointer-events:none}#sgo{position:absolute;inset:0;margin:auto;width:min(78%,300px);height:64px;font-size:23px}#slight{position:absolute;inset:auto 12px 12px auto}
+#sbar{margin-top:14px;width:min(100%,640px);display:grid;gap:12px}#shelp{margin:0;font-size:20px}#sphoto{display:grid;place-items:center;min-height:52px;border:2px solid var(--line);border-radius:14px;cursor:pointer;margin:0}#sfile:focus-visible+#sphoto{outline:3px solid var(--go);outline-offset:3px}
+#sres{width:min(100%,640px);margin-top:20px;display:grid;gap:16px}#sres h3{margin:0;font:700 38px/1.1 "Baloo Bhaijaan 2",Cairo,sans-serif;overflow-wrap:anywhere}#sres dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 24px;font-size:22px}#sres dt{opacity:.8}#sres dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+#sstate{justify-self:start;padding:6px 16px;border-radius:99px;font-weight:700;font-size:20px;background:#0b6b35;color:#fff}#sstate.out{background:#a3161f}#sres .sb{display:grid;grid-template-columns:1fr 1fr;gap:12px}#sres button{min-height:56px;font-size:21px}#snext{grid-column:1/-1}
+</style>
+<section id="v-scan" class="page" hidden>
+ <h2>Scan</h2>
+ <div id="sview"><div id="scam"><video id="svid" playsinline muted aria-label="Camera"></video><i id="sframe" hidden></i><button type="button" class="go" id="sgo">Start camera</button><button type="button" id="slight" hidden>Light</button></div>
+  <div id="sbar"><p id="shelp" role="status">Point the camera at the barcode on a box.</p><div><input type="file" id="sfile" class="vh" accept="image/*" capture="environment"><label id="sphoto" for="sfile">Use a photo instead</label></div></div></div>
+ <div id="sres" aria-live="polite" hidden></div><p class="msg" id="smsg" role="status"></p>
+</section>
 <section id="v-invoice" class="page" hidden>
  <h2>Invoice</h2>
  <form id="iform" autocomplete="off"><div class="stack">
@@ -188,8 +202,8 @@ button,a,select,input{touch-action:manipulation;-webkit-tap-highlight-color:tran
  :root{--nav:calc(62px + env(safe-area-inset-bottom,0px))}
  body{font-size:19px;padding-bottom:var(--nav)}
  header{padding:4px 16px}header h1{font-size:26px;padding:6px 0}
- nav a[aria-current]{background:var(--go);color:var(--goink);border-color:var(--go)}nav{position:fixed;inset:auto 0 0;z-index:5;margin:0;gap:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
- nav a{display:grid;place-items:center;height:61px;padding:0;font-size:19px;border-bottom:0;border-top:3px solid transparent}
+ nav a[aria-current]{background:var(--go);color:var(--goink);border-color:var(--go)}nav{position:fixed;inset:auto 0 0;z-index:5;margin:0;gap:0;display:grid;grid-template-columns:repeat(5,auto);background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+ nav a{display:grid;place-items:center;height:61px;padding:0 4px;font-size:clamp(15px,4.1vw,18px);white-space:nowrap;border-bottom:0;border-top:3px solid transparent}
  #form{padding:18px 16px 0;gap:14px}#ftitle{font-size:34px}label,.lab{margin-bottom:3px;font-size:19px}
  input,select{height:54px;font-size:21px}#meters,#copies,#title{height:60px;font-size:30px;font-weight:600}
  #title::placeholder{font-size:20px;font-weight:400}#num{height:38px;font-size:29px}#num+.hint{display:none}
@@ -285,7 +299,7 @@ const share=async(it,box,pre)=>{
  try{label={num:it.num,file:new File([IOS&&sheet==='A4'?a4Pdf(it):makePdf(it,false)],it.num+'.pdf',{type:'application/pdf'})}}catch{return say(box,pre+'The label could not be made. Try Print again.',true)}
  $('dtitle').textContent=pre?it.num+' is saved':it.num;$('dmsg').textContent=IOS?'Tap Print label. In the menu that opens, scroll down and tap Print.'+(sheet==='A4'?' Keep the paper size on A4, with your A6 sheet in the middle of the tray.':''):'Press Print label to open it, then print it from there.';
  say(box,pre+it.num+' is in Products. You can print it again from there.');if(!$('done').open)$('done').showModal();send(false)};
-const VER='1798631438',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
+const VER='1798830340',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
  if(v===VER||u.searchParams.get('v')===v||busy||edit||$('done').open||$('title').value||$('meters').value||$('ino').value||iTouched)return;u.searchParams.set('v',v);location.replace(u)}catch{}};
 fresh();document.addEventListener('visibilitychange',()=>document.hidden||fresh());
 $('dprint').onclick=()=>send(true);$('dclose').onclick=()=>$('done').close();
@@ -378,7 +392,7 @@ const listTypes=()=>{$('tlist').innerHTML=types.map(t=>{const mine=prods.filter(
   return `<div class="item"><div><b dir="auto" style="text-align:left">${esc(t.name)}</b><small>Code ${esc(t.code)}, ${mine.length} in stock</small></div><div class="q">${esc(Object.entries(sum).map(([u,n])=>fmt(n)+' '+u).join(' + '))}</div><div class="acts" data-id="${esc(t.id)}"><button data-a="label">New label</button><button data-a="edit">Edit</button><button data-a="del" class="del">Delete</button></div></div>`}).join('')
   ||`<div class="empty">${ready?'No wood types yet. Add one above.':'Loading your wood types…'}</div>`;};
 const fillNames=()=>{$('names').innerHTML=[...new Set(prods.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>p.title).filter(Boolean))].slice(0,40).map(n=>`<option value="${esc(n)}"></option>`).join('')};
-const changed=()=>{fillNames();types.sort((a,b)=>String(a.name).localeCompare(b.name));lens.sort((a,b)=>String(a.name||'').localeCompare(b.name||'')||(mm(a)||0)-(mm(b)||0));grades.sort((a,b)=>String(a.name).localeCompare(b.name));fillTypes();fillLens();fillGrades();listGrades();$('gsave').disabled=!ready;refreshNum();listProds();listTypes();listLens();$('lsave').disabled=!ready;$('save').disabled=busy||!ready||!types.length&&!edit;$('tsave').disabled=!ready;preview();iShow()};
+const changed=()=>{fillNames();types.sort((a,b)=>String(a.name).localeCompare(b.name));lens.sort((a,b)=>String(a.name||'').localeCompare(b.name||'')||(mm(a)||0)-(mm(b)||0));grades.sort((a,b)=>String(a.name).localeCompare(b.name));fillTypes();fillLens();fillGrades();listGrades();$('gsave').disabled=!ready;refreshNum();listProds();listTypes();listLens();$('lsave').disabled=!ready;$('save').disabled=busy||!ready||!types.length&&!edit;$('tsave').disabled=!ready;preview();iShow();showBox()};
 
 /* label form */
 const reset=()=>{edit=null;$('cut').value=wantC;$('ftitle').textContent='New label';$('save').textContent='Save and print';$('cancel').hidden=true;$('type').disabled=false;$('meters').value=$('title').value='';fillLens();fillGrades();refreshNum();preview()};
@@ -405,11 +419,12 @@ $('gotypes').onclick=()=>location.hash='types';
 
 /* delete asks once more on the same button */
 const sure=b=>{if(b.dataset.s)return true;b.dataset.s=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='Delete'}},3500);return false};
-$('plist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const p=prods.find(x=>x.id===b.parentNode.dataset.id);if(!p)return;
- if(b.dataset.a==='print')return print(p,'pmsg');
- if(b.dataset.a==='sold'){b.disabled=true;const {sold,...rest}=bare(p);try{await put('products',p.id,sold?rest:{...rest,sold:Date.now()});say('pmsg',sold?p.id+' is back in stock.':p.id+' marked as sold. To undo, open Sold and press Not sold.')}catch(x){b.disabled=false;say('pmsg',failed(x),true)}return}
+const act=async(e,box)=>{const b=e.target.closest('button');if(!b)return;const p=prods.find(x=>x.id===b.parentNode.dataset.id);if(!p)return;
+ if(b.dataset.a==='print')return print(p,box);
+ if(b.dataset.a==='sold'){b.disabled=true;const {sold,...rest}=bare(p);try{await put('products',p.id,sold?rest:{...rest,sold:Date.now()});say(box,sold?p.id+' is back in stock.':p.id+' marked as sold.'+(box==='smsg'?'':' To undo, open Sold and press Not sold.'))}catch(x){b.disabled=false;say(box,failed(x),true)}return}
  if(b.dataset.a==='edit'){edit=p;$('ftitle').textContent='Edit '+p.id;$('save').textContent='Save and print again';$('cancel').hidden=false;if(types.some(t=>t.id===p.typeId))$('type').value=p.typeId;$('num').value=p.id;$('type').disabled=true;$('meters').value=p.qty;$('title').value=p.title||'';editLen=p.length||'';editG=p.grade||'';$('cut').value=p.cut||'';fillLens();fillGrades();$('save').disabled=false;say('msg','');location.hash='label';return preview()}
- if(sure(b))try{await drop('products',p.id);if(edit?.id===p.id)reset();say('pmsg',p.id+' deleted.')}catch(x){say('pmsg',failed(x),true)}};
+ if(sure(b))try{await drop('products',p.id);if(edit?.id===p.id)reset();say(box,p.id+' deleted.')}catch(x){say(box,failed(x),true)}};
+$('plist').onclick=e=>act(e,'pmsg');
 $('show').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;$('q').value='';shown=60;listProds()};
 $('q').oninput=()=>{shown=60;listProds()};$('more').onclick=()=>{shown+=60;listProds()};
 
@@ -447,6 +462,36 @@ const addGrade=async n=>{if(!n)return say('gmsg','Type the grade, like A.',true)
 $('gform').onsubmit=e=>{e.preventDefault();if(ready)addGrade($('gname').value.trim())};
 $('glist').onclick=async e=>{const b=e.target.closest('button'),g=b&&grades.find(x=>x.id===b.parentNode.dataset.id);
  if(g&&sure(b))try{await drop('grades',g.id);say('gmsg',gtext(String(g.name))+' deleted. Saved products keep it.')}catch(x){say('gmsg',failed(x),true)}};
+
+/* scan: read the barcode on a box with the camera, or from a photo */
+let stream=null,sid='',sAsk=0,sLast='',zb=null;const onScan=()=>!$('v-scan').hidden&&!document.hidden,help=t=>$('shelp').textContent=t;
+const reader=()=>zb||=new Promise((ok,no)=>{const e=document.createElement('script');e.src='zxing.js';e.onload=()=>{ZXingWASM.prepareZXingModule({overrides:{locateFile:f=>f.endsWith('.wasm')?'zxing_reader.wasm':f},fireImmediately:true}).then(()=>ok(ZXingWASM),x=>{zb=null;no(x)})};e.onerror=()=>{zb=null;e.remove();no(Error('reader'))};document.head.append(e)});
+/* tilt turns the picture a little first, for a box held at an angle */
+const readCode=async(src,w,h,max,tilt=0)=>{const z=await reader(),k=Math.min(1,max/Math.max(w,h)),cv=readCode.cv||=document.createElement('canvas'),W=cv.width=Math.round(w*k),H=cv.height=Math.round(h*k);
+ const c=cv.getContext('2d',{willReadFrequently:true});c.translate(W/2,H/2);c.rotate(tilt*Math.PI/180);c.drawImage(src,-W/2,-H/2,W,H);
+ const a=(await z.readBarcodes(c.getImageData(0,0,W,H),{formats:['Code128'],tryHarder:true,tryRotate:true,tryInvert:false,maxNumberOfSymbols:4})).filter(x=>x.isValid).map(x=>x.text.trim());return a.find(x=>prods.some(p=>p.id===x))||a[0]||''};
+const camOff=()=>{sAsk++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('svid').srcObject=null;$('sframe').hidden=$('slight').hidden=true;$('sgo').hidden=false;$('sgo').disabled=false};
+const found=code=>{camOff();sid=code;sLast='';say('smsg','');navigator.vibrate?.(80);showBox();scrollTo(0,0)};
+const showBox=()=>{$('sview').hidden=!!sid;$('sres').hidden=!sid;if(!sid)return;const p=prods.find(x=>x.id===sid),next='<button type="button" class="go" id="snext">Scan next box</button>';
+ if(!p)return $('sres').innerHTML=`<h3>${esc(sid)}</h3><p style="margin:0;font-size:21px">This box is not in your list. It may have been deleted.</p>${next}`;
+ const row=(k,v)=>v?`<dt>${k}</dt><dd><bdi>${esc(v)}</bdi></dd>`:'';
+ $('sres').innerHTML=`<h3>${p.title?'Number: <bdi>'+esc(p.title)+'</bdi>':esc(p.id)}</h3><span id="sstate" class="${p.sold?'out':''}">${p.sold?'Sold '+esc(when(p.sold)):'In stock'}</span><dl>${row('Wood',p.name)}${row('Cut',p.cut)}${row('Length',p.length)}${row('Grade',p.grade&&gtext(String(p.grade)).replace(/^Grade /,''))}${row('Size',fmt(+p.qty||0)+' '+p.unit)}${row('Product',p.id)}${row('Added',when(p.at))}</dl><div class="sb" data-id="${esc(p.id)}"><button type="button" data-a="sold" style="grid-column:1/-1">${p.sold?'Not sold':'Mark as sold'}</button><button type="button" data-a="print">Print</button><button type="button" data-a="edit">Edit</button>${next}</div>`};
+const loop=async me=>{const v=$('svid'),T=[0,0,18,0,0,-18,0,0,36,0,0,-36];let n=0;while(me===sAsk&&stream){if(!onScan())return camOff();
+  if(v.videoWidth&&ready)try{const c=await readCode(v,v.videoWidth,v.videoHeight,1600,T[n++%12]);if(me!==sAsk)return;if(c&&(prods.some(p=>p.id===c)||c===sLast))return found(c);if(c)sLast=c}catch(e){if(me===sAsk){camOff();help('The barcode reader did not load. Check your internet and try again.')}return}
+  await new Promise(r=>setTimeout(r,60))}};
+const camOn=async()=>{camOff();const me=sAsk;$('sgo').disabled=true;help('Starting the camera…');
+ if(!navigator.mediaDevices?.getUserMedia){camOff();return help('The camera does not work here. Take a photo of the barcode instead.')}
+ try{const m=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+  if(me!==sAsk||!onScan())return m.getTracks().forEach(t=>t.stop()),me===sAsk&&camOff();
+  stream=m;const v=$('svid');v.srcObject=m;await v.play().catch(()=>{});$('sgo').hidden=true;$('sframe').hidden=false;help('Point the camera at the barcode on a box.');
+  const t=m.getVideoTracks()[0];if(t.getCapabilities?.().torch){let on=false;$('slight').hidden=false;$('slight').onclick=()=>t.applyConstraints({advanced:[{torch:on=!on}]}).catch(()=>{})}loop(me)}
+ catch(e){if(me!==sAsk)return;camOff();help(e?.name==='NotAllowedError'?'The camera is not allowed. Allow the camera for this page in your browser settings, or take a photo of the barcode instead.':e?.name==='NotFoundError'?'No camera found. Use a photo of the barcode instead.':'The camera did not start. Try again, or take a photo of the barcode instead.')}};
+const scanNext=()=>{sid='';showBox();say('smsg','');camOn()};
+$('sgo').onclick=camOn;$('sres').onclick=e=>e.target.id==='snext'?scanNext():act(e,'smsg');
+$('sfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;camOff();help('Reading the photo…');const u=URL.createObjectURL(f);
+ try{const i=new Image;i.src=u;await i.decode();let c='';for(const [m,t] of[[1600,0],[2400,0],[1600,18],[1600,-18],[1000,0],[1600,36],[1600,-36]])if(c=await readCode(i,i.naturalWidth,i.naturalHeight,m,t))break;if(c)return help('Point the camera at the barcode on a box.'),found(c);help('No barcode found in the photo. Get closer, keep it sharp, and try again.')}
+ catch{help('The photo could not be read. Try again.')}finally{URL.revokeObjectURL(u)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)camOff(),help('The camera is off. Press Start camera.')});
 
 /* invoice: every box saved between two dates, on A4 */
 let co={},iTouched=false,iFile=null;
@@ -488,8 +533,8 @@ $('iform').onsubmit=async e=>{e.preventDefault();const a=iRows();if(!a.length)re
  catch{say('imsg','The invoice could not be made. Try again.',true)}$('imk').disabled=false};
 
 /* views */
-const route=()=>{const v=['label','products','invoice','types'].includes(location.hash.slice(1))?location.hash.slice(1):'label';
- for(const k of['label','products','invoice','types'])$('v-'+k).hidden=k!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='invoice')iShow();if(v==='products'&&matchMedia('(hover:hover)').matches)$('q').focus()};
+const route=()=>{const v=['label','products','scan','invoice','types'].includes(location.hash.slice(1))?location.hash.slice(1):'label';
+ for(const k of['label','products','scan','invoice','types'])$('v-'+k).hidden=k!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='invoice')iShow();if(v!=='scan')camOff();else if(window.scanAtOnce&&!stream&&!sid)camOn();if(v==='products'&&matchMedia('(hover:hover)').matches)$('q').focus()};
 addEventListener('hashchange',route);
 
 /* keep a half-typed form when the page updates */
