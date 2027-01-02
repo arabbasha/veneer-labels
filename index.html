@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffc83d"><meta name="apple-mobile-web-app-title" content="Veneer labels"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Veneer barcode labels</title>
-<meta name="claude:search" content="A barcode label maker for wood veneer stock. Pick a wood type, enter a number and the square meters, and it gives the product a number and makes a printable PDF label with a logo and a Code 128 barcode. Scans a box's barcode with the camera or a photo to show its details and mark it sold. Holds boxes for a customer, and makes an A4 invoice PDF for one customer with a price per square meter, or of all boxes between two dates. Has a stock page that counts what is left by wood, cut, length and grade, and a button that switches the whole app to Arabic. Has a searchable list of saved products to reprint or mark as sold and an add menu for wood types, lengths and grades. Bright and friendly, with large high-contrast text that is easy to read and a big label preview on wood grain. Also: inventory label app, product barcode generator.">
+<meta name="claude:search" content="A barcode label maker for wood veneer stock. Pick a wood type, enter a number and the square meters, and it gives the product a number and makes a printable PDF label with a logo and a Code 128 barcode. Scans a box's barcode with the camera or a photo to show its details and mark it sold. Holds boxes for a customer, and makes an A4 invoice PDF for one customer with a price per square meter, or of all boxes between two dates. Has a stock page that counts what is left by wood, cut, length and grade, and a button that switches the whole app to Arabic. Has a searchable list of saved products to reprint or mark as sold and an add menu for wood types, lengths, grades and customers. Bright and friendly, with large high-contrast text that is easy to read and a big label preview on wood grain. Also: inventory label app, product barcode generator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+Bhaijaan+2:wght@600;700&family=Cairo:wght@500;700&display=swap">
 <!-- digits only, so every zero is plain; letters come from the next font in the list -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&text=0123456789&display=swap">
@@ -142,7 +142,7 @@ nav a[aria-current]{border-color:var(--barink);text-decoration:none}header :focu
 .empty{padding:40px 0;border-top:1px solid var(--line);font-size:18px}
 #tform{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end;margin:20px 0 8px}#tform .btns{display:flex;gap:8px}#tform button{min-height:48px}
 #lform{display:grid;grid-template-columns:2fr 1fr 92px auto;gap:12px;align-items:end;margin:20px 0 8px}#lform button{min-height:48px}#gform{display:grid;grid-template-columns:minmax(0,320px) auto;justify-content:start;gap:12px;align-items:end;margin:20px 0 8px}#gform button{min-height:48px}#glist .item,#llist .item{grid-template-columns:minmax(0,1fr) auto}#glist .acts,#llist .acts{grid-column:auto}
-#tlist,#llist,#glist{margin-top:20px}
+#tlist,#llist,#glist,#culist{margin-top:20px}#cuform{display:grid;grid-template-columns:minmax(0,420px) auto;justify-content:start;gap:12px;align-items:end;margin:20px 0 8px}#culist .item{grid-template-columns:minmax(0,1fr) auto}#culist .item b{overflow-wrap:anywhere}#culist .acts{grid-column:auto}#culist .acts button{padding:0 16px}@media(max-width:500px){#cuform{grid-template-columns:1fr}#asec{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}}#hsel,#ssel{font-weight:700}#hsel:not([hidden])+input,#ssel:not([hidden])+input{margin-top:8px}
 @media(max-width:700px){.item{grid-template-columns:minmax(0,1fr) auto}.acts{grid-column:1/-1}#lform{grid-template-columns:1fr 92px}#lform>:first-child{grid-column:1/-1}#lform button{grid-column:1/-1;justify-self:start}#tform{grid-template-columns:1fr}#tform>:first-child,#tform .btns{grid-column:1/-1}}
 </style>
 <style>
@@ -164,7 +164,7 @@ label.item{grid-template-columns:auto minmax(0,1fr) auto;cursor:pointer;margin:0
  <div id="gos"><button type="button" class="go" id="sellgo">Sell boxes</button><button type="button" id="hgo">Hold boxes</button></div>
  <div id="htop" hidden><b id="htxt"></b><button type="button" id="hall">Tick all</button></div>
  <p class="hint" id="ptip">Tap a box to sell, hold, print or edit it.</p><p class="msg" id="pmsg" role="status" style="margin:8px 0"></p><div id="plist"></div><button id="more" hidden>Show more</button>
- <form id="hbar" autocomplete="off" hidden><p id="hsum" role="status"></p><div><label for="hname">Customer name</label><input id="hname" maxlength="40" placeholder="Customer name" list="hnames" enterkeyhint="done"><datalist id="hnames"></datalist></div><div class="hb"><button class="go" id="hsave">Hold</button><button type="button" id="hcancel">Cancel</button></div><p class="msg" id="hmsg" role="status"></p></form>
+ <form id="hbar" autocomplete="off" hidden><p id="hsum" role="status"></p><div><label for="hname">Customer name</label><select id="hsel" aria-label="Customer name" hidden></select><input id="hname" maxlength="40" placeholder="Customer name" enterkeyhint="done"></div><div class="hb"><button class="go" id="hsave">Hold</button><button type="button" id="hcancel">Cancel</button></div><p class="msg" id="hmsg" role="status"></p></form>
 </section>
 <style>
 #iform{display:grid;grid-template-columns:minmax(300px,460px) minmax(0,560px);gap:28px 56px;margin-top:20px;align-items:start}.stack{display:grid;gap:18px}
@@ -198,7 +198,7 @@ label.item{grid-template-columns:auto minmax(0,1fr) auto;cursor:pointer;margin:0
   <div id="sbar"><p id="shelp" role="status">Point the camera at the barcode on a box.</p><div><input type="file" id="sfile" class="vh" accept="image/*" capture="environment"><label id="sphoto" for="sfile">Use a photo instead</label></div></div></div>
  <div id="sres" aria-live="polite" hidden></div><p class="msg" id="smsg" role="status"></p>
  <form id="sale" autocomplete="off" hidden><div class="st"><h3>This sale</h3><p id="ssum"></p></div>
-  <label for="sname">Customer name</label><input id="sname" maxlength="40" list="hnames" enterkeyhint="done"><p class="msg" id="salemsg" role="status"></p>
+  <label for="sname">Customer name</label><select id="ssel" aria-label="Customer name" hidden></select><input id="sname" maxlength="40" placeholder="Customer name" enterkeyhint="done"><p class="msg" id="salemsg" role="status"></p>
   <button class="go" id="smake">Make the invoice</button><div id="slist"></div><button type="button" id="sdone">Finish without invoice</button></form>
 </section>
 <section id="v-invoice" class="page" hidden>
@@ -215,7 +215,7 @@ label.item{grid-template-columns:auto minmax(0,1fr) auto;cursor:pointer;margin:0
  </div><canvas id="icv" role="img" aria-label="Invoice preview"></canvas></form>
 </section>
 <section id="v-types" class="page" hidden>
- <div class="row seg" id="asec" role="group" aria-label="What to add"><button type="button" data-t="types" aria-pressed="true">Wood types</button><button type="button" data-t="lens" aria-pressed="false">Lengths</button><button type="button" data-t="grades" aria-pressed="false">Grades</button></div>
+ <div class="row seg" id="asec" role="group" aria-label="What to add"><button type="button" data-t="types" aria-pressed="true">Wood types</button><button type="button" data-t="lens" aria-pressed="false">Lengths</button><button type="button" data-t="grades" aria-pressed="false">Grades</button><button type="button" data-t="custs" aria-pressed="false">Customers</button></div>
  <div id="a-types"> <h2 id="ttitle">Wood types</h2>
  <form id="tform" autocomplete="off"><div><label for="tname">Wood name</label><input id="tname" maxlength="40" placeholder="Walnut"></div>
  <div><label for="tcode">Short code</label><input id="tcode" maxlength="5" placeholder="WAL" spellcheck="false"></div>
@@ -231,7 +231,10 @@ label.item{grid-template-columns:auto minmax(0,1fr) auto;cursor:pointer;margin:0
  </div><div id="a-grades" hidden><h2>Grades</h2>
  <form id="gform" autocomplete="off"><div><label for="gname">New grade</label><input id="gname" maxlength="16" placeholder="A"></div><button class="go" id="gsave">Add grade</button></form>
  <p class="msg" id="gmsg" role="status"></p>
- <div id="glist"></div></div>
+ <div id="glist"></div></div><div id="a-custs" hidden><h2>Customers</h2>
+ <form id="cuform" autocomplete="off"><div><label for="cuname">Customer name</label><input id="cuname" maxlength="40" enterkeyhint="done"></div><button class="go" id="cusave">Add customer</button></form>
+ <p class="msg" id="cumsg" role="status"></p>
+ <div id="culist"></div></div>
 <div id="a-print" hidden><h2>iPhone printing</h2><label for="sheetsel">Paper size your iPhone shows for the printer</label><select id="sheetsel"><option value="A4">A4 only (HP LaserJet)</option><option value="A6">A6</option></select><p class="hint">Your label is A6 either way.</p></div>
 </section>
 </main>
@@ -256,7 +259,7 @@ button,a,select,input{touch-action:manipulation;-webkit-tap-highlight-color:tran
  #show{display:grid;grid-template-columns:repeat(3,1fr);gap:6px!important}#gos button{flex:1;padding:0 6px}#hbar{bottom:var(--nav);margin-inline:-16px;padding:10px 16px;gap:6px}#hbar label{display:none}.hb button{flex:1}#show button{padding:0 2px;min-height:52px;font-size:clamp(14px,3.9vw,18px);white-space:nowrap}
  .item{padding:14px 0;gap:8px 12px}.item b{font-size:25px}.item small{font-size:18px}.item .q{font-size:24px}
  #plist div.item.open .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#plist div.item.open .a5{grid-template-columns:repeat(6,1fr)}#plist .a5 button{grid-column:span 2}#plist .a5 button:nth-child(-n+2){grid-column:span 3}.acts button,#plist .acts button{min-height:54px;padding:0 2px;line-height:1.1;font-size:19px}
- #tform button,#lform button,#gform button{min-height:54px}
+ #tform button,#lform button,#gform button,#cuform button{min-height:54px}
 }
 </style>
 <div id="sheet"></div>
@@ -280,7 +283,7 @@ const AR={'Veneer barcode labels':'ملصقات باركود القشرة','Vene
 'Add a wood type first.':'أضف نوع خشب أولاً.','Type the number first.':'اكتب الرقم أولاً.','Type the square meters as a number, like 25 or 12.5 (1200, not 1,200).':'اكتب المتر المربع كرقم، مثل 25 أو 12.5 (اكتب 1200 وليس 1,200).','Saving…':'جارٍ الحفظ…','Saved.':'تم الحفظ.','Changes saved.':'تم حفظ التعديلات.','Not saved.':'لم يتم الحفظ.',"You can look, but you can't change this app.":'يمكنك المشاهدة فقط ولا يمكنك التعديل.','Ask the owner for access.':'اطلب الإذن من المالك.',
 'Printing…':'جارٍ الطباعة…','Opening the printer window…':'جارٍ فتح نافذة الطباعة…','Printing was cancelled.':'تم إلغاء الطباعة.','You can print it from Products.':'يمكنك طباعته من «المنتجات».','You can print it again from Products.':'يمكنك طباعته مرة أخرى من «المنتجات».','You can print it again from there.':'يمكنك طباعته مرة أخرى من هناك.','The printer window did not open.':'لم تفتح نافذة الطباعة.','Press Print next to it in Products.':'اضغط «طباعة» بجانبه في «المنتجات».',"This view can't make files.":'لا يمكن عمل ملفات هنا.','Open the app in a normal browser while signed in.':'افتح التطبيق في متصفح عادي بعد تسجيل الدخول.','The label file was not saved.':'لم يتم حفظ ملف الملصق.','Press Print in Products to get it.':'اضغط «طباعة» في «المنتجات» للحصول عليه.','The label file could not be made.':'تعذر عمل ملف الملصق.','The label could not be made.':'تعذر عمل الملصق.','Try Print again.':'اضغط «طباعة» مرة أخرى.','In the share menu, tap Print and choose your printer.':'من قائمة المشاركة اضغط Print واختر الطابعة.','Print at 100% size.':'اطبع بحجم 100%.','If not, press Ctrl+P.':'إذا لم تظهر، اضغط Ctrl+P.',
 'Sending to your Mac…':'جارٍ الإرسال إلى الماك…','The label could not be sent to your Mac.':'تعذر إرسال الملصق إلى الماك.','Press Print in Products to try again.':'اضغط «طباعة» في «المنتجات» للمحاولة مرة أخرى.','Your Mac is not answering.':'الماك لا يرد.','The label will print when the app is open there.':'سيُطبع الملصق عندما يكون التطبيق مفتوحاً هناك.','Print from this device instead':'اطبع من هذا الجهاز','Printing on your Mac…':'جارٍ الطباعة على الماك…',
-'To press Print and go straight to the printer window, use the installed app.':'للانتقال مباشرة إلى نافذة الطباعة، استخدم التطبيق المثبّت.','Install on this computer':'ثبّت على هذا الكمبيوتر','Open the installed app':'افتح التطبيق المثبّت','That did not work.':'لم ينجح ذلك.','Try again from the Claude desktop app.':'حاول مرة أخرى من تطبيق Claude على الكمبيوتر.','Auto print':'طباعة تلقائية','On hold':'محجوز','On hold for':'محجوز لـ','Hold':'حجز','Release':'إلغاء الحجز','Hold for a customer':'حجز لعميل','Hold boxes':'حجز صناديق','This sale':'هذه البيعة','In this sale':'ضمن هذه البيعة','Remove':'إزالة','Finish without invoice':'إنهاء بدون فاتورة','Scan the next box, or make the invoice below.':'امسح الصندوق التالي، أو اعمل الفاتورة من الأسفل.','1 box was already taken on another device.':'تم أخذ هذا الصندوق على جهاز آخر.','Sell boxes':'بيع صناديق','Sell':'بيع','Sell all':'بيع الكل','Tick the boxes to sell.':'حدد الصناديق المراد بيعها.','Type the customer name for the invoice.':'اكتب اسم العميل للفاتورة.','No name?':'بدون اسم؟','Press Sell again.':'اضغط «بيع» مرة أخرى.','Nothing sold to a customer yet.':'لم يتم البيع لعميل بعد.','Sell boxes first, then the invoice opens here.':'بع الصناديق أولاً، ثم تفتح الفاتورة هنا.','Tick the boxes to hold.':'حدد الصناديق المراد حجزها.','Tick all':'تحديد الكل','Customer name':'اسم العميل','No boxes ticked':'لم يتم تحديد صناديق','Tick at least one box.':'حدد صندوقاً واحداً على الأقل.','Type the customer name.':'اكتب اسم العميل.','All sold':'تم بيع الكل','Release all':'إلغاء حجز الكل','Tap again':'اضغط مرة أخرى','On hold. Tap again':'محجوز. اضغط مرة أخرى','No free boxes.':'لا توجد صناديق متاحة.','Nothing on hold.':'لا يوجد شيء محجوز.','Press Hold boxes to start.':'اضغط «حجز صناديق» للبدء.','Available':'متاح','Available now':'المتاح الآن','Options':'خيارات','Tap a box to sell, hold, print or edit it.':'اضغط على أي صندوق لبيعه أو حجزه أو طباعته أو تعديله.','Make the invoice':'اعمل الفاتورة','One customer':'عميل واحد','By date added':'حسب تاريخ الإضافة','Date':'التاريخ','Customer':'العميل','Boxes':'الصناديق','Price per m²':'سعر المتر المربع','Price':'السعر','Currency':'العملة','Use the first price for all':'نفس السعر الأول للكل','Total':'الإجمالي','The price is only on this invoice.':'السعر في هذه الفاتورة فقط.','It is not saved.':'ولا يتم حفظه.','No customer yet.':'لا يوجد عميل بعد.','Hold boxes for a customer first, then make the invoice here.':'احجز صناديق لعميل أولاً، ثم اعمل الفاتورة من هنا.','Type a price for every line, or leave them all empty.':'اكتب السعر لكل سطر، أو اترك كل الأسعار فارغة.','Type the price as a number, like 85 or 85.5.':'اكتب السعر كرقم، مثل 85 أو 85.5.','Which invoice':'نوع الفاتورة','What to add':'ماذا تضيف','Printing':'الطباعة','Prints by itself on your Mac:':'يُطبع تلقائياً على الماك:','Printer':'الطابعة','Turn on':'تشغيل','Turn off':'إيقاف','Print a test label':'اطبع ملصق تجربة','When this is on, labels saved on your iPhone print here by themselves.':'عند التشغيل، الملصقات المحفوظة على الآيفون تُطبع هنا تلقائياً.','On.':'تعمل الآن.','Keep this app open and the Mac awake.':'اترك التطبيق مفتوحاً والماك يعمل.','Off.':'متوقفة.','Labels from your iPhone will not print here.':'ملصقات الآيفون لن تُطبع هنا.','Auto print needs full access to use your printer.':'الطباعة التلقائية تحتاج إلى إذن كامل لاستخدام الطابعة.','Press again to allow it.':'اضغط مرة أخرى للسماح.','Choose your label printer, then press Turn on.':'اختر طابعة الملصقات ثم اضغط «تشغيل».','Printing a test label…':'جارٍ طباعة ملصق تجربة…','Test label sent to the printer.':'تم إرسال ملصق التجربة إلى الطابعة.','The connection was lost.':'انقطع الاتصال.','Close and open the app.':'أغلق التطبيق وافتحه.','Auto print is paused.':'الطباعة التلقائية متوقفة مؤقتاً.','Press Turn on to start it again.':'اضغط «تشغيل» لتعمل من جديد.',
+'To press Print and go straight to the printer window, use the installed app.':'للانتقال مباشرة إلى نافذة الطباعة، استخدم التطبيق المثبّت.','Install on this computer':'ثبّت على هذا الكمبيوتر','Open the installed app':'افتح التطبيق المثبّت','That did not work.':'لم ينجح ذلك.','Try again from the Claude desktop app.':'حاول مرة أخرى من تطبيق Claude على الكمبيوتر.','Auto print':'طباعة تلقائية','On hold':'محجوز','On hold for':'محجوز لـ','Hold':'حجز','Release':'إلغاء الحجز','Hold for a customer':'حجز لعميل','Hold boxes':'حجز صناديق','Customers':'العملاء','Add customer':'أضف العميل','Choose customer':'اختر العميل','New customer…':'عميل جديد…','No customers yet.':'لا يوجد عملاء بعد.','Loading…':'جارٍ التحميل…','Old invoices keep the name.':'الفواتير القديمة تحتفظ بالاسم.','Choose the customer for the invoice.':'اختر العميل للفاتورة.','No customer?':'بدون عميل؟','Choose the customer.':'اختر العميل.','This sale':'هذه البيعة','In this sale':'ضمن هذه البيعة','Remove':'إزالة','Finish without invoice':'إنهاء بدون فاتورة','Scan the next box, or make the invoice below.':'امسح الصندوق التالي، أو اعمل الفاتورة من الأسفل.','1 box was already taken on another device.':'تم أخذ هذا الصندوق على جهاز آخر.','Sell boxes':'بيع صناديق','Sell':'بيع','Sell all':'بيع الكل','Tick the boxes to sell.':'حدد الصناديق المراد بيعها.','Type the customer name for the invoice.':'اكتب اسم العميل للفاتورة.','No name?':'بدون اسم؟','Press Sell again.':'اضغط «بيع» مرة أخرى.','Nothing sold to a customer yet.':'لم يتم البيع لعميل بعد.','Sell boxes first, then the invoice opens here.':'بع الصناديق أولاً، ثم تفتح الفاتورة هنا.','Tick the boxes to hold.':'حدد الصناديق المراد حجزها.','Tick all':'تحديد الكل','Customer name':'اسم العميل','No boxes ticked':'لم يتم تحديد صناديق','Tick at least one box.':'حدد صندوقاً واحداً على الأقل.','Type the customer name.':'اكتب اسم العميل.','All sold':'تم بيع الكل','Release all':'إلغاء حجز الكل','Tap again':'اضغط مرة أخرى','On hold. Tap again':'محجوز. اضغط مرة أخرى','No free boxes.':'لا توجد صناديق متاحة.','Nothing on hold.':'لا يوجد شيء محجوز.','Press Hold boxes to start.':'اضغط «حجز صناديق» للبدء.','Available':'متاح','Available now':'المتاح الآن','Options':'خيارات','Tap a box to sell, hold, print or edit it.':'اضغط على أي صندوق لبيعه أو حجزه أو طباعته أو تعديله.','Make the invoice':'اعمل الفاتورة','One customer':'عميل واحد','By date added':'حسب تاريخ الإضافة','Date':'التاريخ','Customer':'العميل','Boxes':'الصناديق','Price per m²':'سعر المتر المربع','Price':'السعر','Currency':'العملة','Use the first price for all':'نفس السعر الأول للكل','Total':'الإجمالي','The price is only on this invoice.':'السعر في هذه الفاتورة فقط.','It is not saved.':'ولا يتم حفظه.','No customer yet.':'لا يوجد عميل بعد.','Hold boxes for a customer first, then make the invoice here.':'احجز صناديق لعميل أولاً، ثم اعمل الفاتورة من هنا.','Type a price for every line, or leave them all empty.':'اكتب السعر لكل سطر، أو اترك كل الأسعار فارغة.','Type the price as a number, like 85 or 85.5.':'اكتب السعر كرقم، مثل 85 أو 85.5.','Which invoice':'نوع الفاتورة','What to add':'ماذا تضيف','Printing':'الطباعة','Prints by itself on your Mac:':'يُطبع تلقائياً على الماك:','Printer':'الطابعة','Turn on':'تشغيل','Turn off':'إيقاف','Print a test label':'اطبع ملصق تجربة','When this is on, labels saved on your iPhone print here by themselves.':'عند التشغيل، الملصقات المحفوظة على الآيفون تُطبع هنا تلقائياً.','On.':'تعمل الآن.','Keep this app open and the Mac awake.':'اترك التطبيق مفتوحاً والماك يعمل.','Off.':'متوقفة.','Labels from your iPhone will not print here.':'ملصقات الآيفون لن تُطبع هنا.','Auto print needs full access to use your printer.':'الطباعة التلقائية تحتاج إلى إذن كامل لاستخدام الطابعة.','Press again to allow it.':'اضغط مرة أخرى للسماح.','Choose your label printer, then press Turn on.':'اختر طابعة الملصقات ثم اضغط «تشغيل».','Printing a test label…':'جارٍ طباعة ملصق تجربة…','Test label sent to the printer.':'تم إرسال ملصق التجربة إلى الطابعة.','The connection was lost.':'انقطع الاتصال.','Close and open the app.':'أغلق التطبيق وافتحه.','Auto print is paused.':'الطباعة التلقائية متوقفة مؤقتاً.','Press Turn on to start it again.':'اضغط «تشغيل» لتعمل من جديد.',
 'Your saved data is taking long to load.':'تحميل بياناتك يستغرق وقتاً طويلاً.','Check your internet.':'تأكد من الإنترنت.','Saving is off in this view.':'الحفظ متوقف هنا.','Sign in to Claude to keep your products.':'سجّل الدخول إلى Claude لحفظ منتجاتك.','The connection to your saved data was lost.':'انقطع الاتصال ببياناتك.','Reload the page.':'أعد تحميل الصفحة.',
 'This list is private.':'هذه القائمة خاصة.','Open the full link you were sent, or type the code here.':'افتح الرابط الكامل الذي وصلك، أو اكتب الكود هنا.','This link is not right.':'هذا الرابط غير صحيح.','No connection.':'لا يوجد اتصال.','Code':'الكود','Open':'فتح','Try again':'حاول مرة أخرى','What you added on this device before is now in the shared list.':'ما أضفته على هذا الجهاز من قبل أصبح في القائمة المشتركة.',
 'Print label':'اطبع الملصق','Close':'إغلاق','Tap Print label.':'اضغط «اطبع الملصق».','In the menu that opens, scroll down and tap Print.' :'في القائمة التي تفتح، انزل واضغط Print.','Keep the paper size on A4, with your A6 sheet in the middle of the tray.':'اترك مقاس الورق على A4، وضع ورقة A6 في منتصف الدرج.','Press Print label to open it, then print it from there.':'اضغط «اطبع الملصق» لفتحه ثم اطبعه من هناك.','The print menu did not open.':'لم تفتح قائمة الطباعة.','iPhone printing':'الطباعة من الآيفون','Paper size your iPhone shows for the printer':'مقاس الورق الذي يظهر على الآيفون للطابعة','A4 only (HP LaserJet)':'A4 فقط (HP LaserJet)','Your label is A6 either way.':'الملصق مقاسه A6 في الحالتين.'};
@@ -300,7 +303,7 @@ const tr=s=>{const [,a,t,z]=s.match(/^(\s*)([\s\S]*?)(\s*)$/);if(!/[A-Za-z]|, /.
 let ar=false;try{ar=localStorage.veneerLang==='ar'}catch{}
 window.T=s=>ar?tr(s):s;window.isAr=()=>ar;
 /* box data (counts, m², cut, length, grade, dates) stays in English */
-const mine='bdi,#ktot,#klist h3,.kr,.item small:not(.tag),.item .q,#sres dd,#glist .item b,#cut option[value]:not([value=""]),#type option[value]:not([value=""]),#len option:not([value]),#grade option:not([value]),#lunit,#aprn,#names,#icust,#icur,.pl,#ssum,.sl small,#llist .item b,#tlist .item b,script,style,.asis';
+const mine='bdi,#ktot,#klist h3,.kr,.item small:not(.tag),.item .q,#sres dd,#glist .item b,#cut option[value]:not([value=""]),#type option[value]:not([value=""]),#len option:not([value]),#grade option:not([value]),#lunit,#aprn,#names,#icust,#icur,#culist .item b,#hsel option:not([value=""]):not([value="+"]),#ssel option:not([value=""]):not([value="+"]),.pl,#ssum,.sl small,#llist .item b,#tlist .item b,script,style,.asis';
 const text=n=>{const p=n.parentElement;if(!p||n.__ar===n.data)return;if(p.closest(mine))return;n.__en=n.data;const t=tr(n.data);if(t!==n.data){n.__ar=t;n.data=t}};
 const attrs=e=>{for(const k of['placeholder','aria-label']){const v=e.getAttribute(k);if(!v||e['__ar'+k]===v)continue;const t=tr(v);if(t!==v){e['__en'+k]=v;e['__ar'+k]=t;e.setAttribute(k,t)}}};
 const all=(root,f,g)=>{const w=document.createTreeWalker(root,5);for(let n=root;n;n=w.nextNode())n.nodeType===3?f(n):g(n)};
@@ -313,7 +316,7 @@ document.getElementById('lang').onclick=()=>{ar=!ar;try{localStorage.veneerLang=
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const WOODS=[['Oak','OAK'],['Walnut','WAL'],['Beech','BEE'],['Ash','ASH'],['Mahogany','MAH'],['Sapele','SAP'],['Teak','TEA'],['Maple','MAP'],['Cherry','CHE'],['Wenge','WEN']];
-let db=null,dl=null,desk=null,ready=false,types=[],prods=[],lens=[],wantLen='',editLen='',grades=[],wantG='',editG='',wantC='',edit=null,tedit=null,shown=60,codeTouched=false,busy=false;
+let db=null,dl=null,desk=null,ready=false,types=[],prods=[],lens=[],wantLen='',editLen='',custs=[],grades=[],wantG='',editG='',wantC='',edit=null,tedit=null,shown=60,codeTouched=false,busy=false;
 
 /* wood grain picture */
 const grain=(c,w=600,h=600)=>{let s='';const n=Math.round(w/22),cx=w*.46,cy=h*.55;
@@ -389,7 +392,7 @@ const share=async(it,box,pre)=>{
  try{label={num:it.num,file:new File([IOS&&sheet==='A4'?a4Pdf(it):makePdf(it,false)],it.num+'.pdf',{type:'application/pdf'})}}catch{return say(box,pre+'The label could not be made. Try Print again.',true)}
  $('dtitle').textContent=pre?it.num+' is saved':it.num;$('dmsg').textContent=IOS?'Tap Print label. In the menu that opens, scroll down and tap Print.'+(sheet==='A4'?' Keep the paper size on A4, with your A6 sheet in the middle of the tray.':''):'Press Print label to open it, then print it from there.';
  say(box,pre+it.num+' is in Products. You can print it again from there.');if(!$('done').open)$('done').showModal();send(false)};
-const VER='1798876600',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
+const VER='1798877050',fresh=async()=>{try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v,u=new URL(location.href);
  if(v===VER||u.searchParams.get('v')===v||busy||edit||$('done').open||$('title').value||$('meters').value||$('ino').value||iTouched||$('sname').value)return;u.searchParams.set('v',v);location.replace(u)}catch{}};
 fresh();document.addEventListener('visibilitychange',()=>document.hidden||fresh());
 $('dprint').onclick=()=>send(true);$('dclose').onclick=()=>$('done').close();
@@ -454,8 +457,8 @@ const sendJob=async(it,box,pre)=>{const ref=db.doc('jobs/j'+Date.now().toString(
   if(st==='error'){say(box,pre+'Your Mac could not print it: '+(d.why||'printer problem'),true);end()}},()=>{})};
 
 /* saving; without a database it works until the page closes */
-const put=async(col,id,v)=>{if(db)await db.doc(col+'/'+id).set(v);else{const a={types,products:prods,lengths:lens,grades}[col],i=a.findIndex(x=>x.id===id);i<0?a.push({...v,id}):a[i]={...v,id};changed()}};
-const drop=async(col,id)=>{if(db)await db.doc(col+'/'+id).delete();else{if(col==='types')types=types.filter(x=>x.id!==id);else if(col==='grades')grades=grades.filter(x=>x.id!==id);else if(col==='lengths')lens=lens.filter(x=>x.id!==id);else prods=prods.filter(x=>x.id!==id);changed()}};
+const put=async(col,id,v)=>{if(db)await db.doc(col+'/'+id).set(v);else{const a={types,products:prods,lengths:lens,grades,customers:custs}[col],i=a.findIndex(x=>x.id===id);i<0?a.push({...v,id}):a[i]={...v,id};changed()}};
+const drop=async(col,id)=>{if(db)await db.doc(col+'/'+id).delete();else{if(col==='types')types=types.filter(x=>x.id!==id);else if(col==='grades')grades=grades.filter(x=>x.id!==id);else if(col==='customers')custs=custs.filter(x=>x.id!==id);else if(col==='lengths')lens=lens.filter(x=>x.id!==id);else prods=prods.filter(x=>x.id!==id);changed()}};
 const bare=({id,...r})=>r;
 const failed=e=>e?.code==='invalid_argument'?'You can look, but you can\'t change this app. Ask the owner for access.':'Not saved. Check your internet and try again.';
 
@@ -495,7 +498,7 @@ const listTypes=()=>{$('tlist').innerHTML=types.map(t=>{const mine=prods.filter(
   return `<div class="item"><div><b dir="auto" style="text-align:left">${esc(t.name)}</b><small>Code ${esc(t.code)}, ${mine.length} in stock</small></div><div class="q">${esc(Object.entries(sum).map(([u,n])=>fmt(n)+' '+u).join(' + '))}</div><div class="acts" data-id="${esc(t.id)}"><button data-a="label">New label</button><button data-a="edit">Edit</button><button data-a="del" class="del">Delete</button></div></div>`}).join('')
   ||`<div class="empty">${ready?'No wood types yet. Add one above.':'Loading your wood types…'}</div>`;};
 const fillNames=()=>{$('names').innerHTML=[...new Set(prods.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>p.title).filter(Boolean))].slice(0,40).map(n=>`<option value="${esc(n)}"></option>`).join('')};
-const changed=()=>{fillNames();types.sort((a,b)=>String(a.name).localeCompare(b.name));lens.sort((a,b)=>String(a.name||'').localeCompare(b.name||'')||(mm(a)||0)-(mm(b)||0));grades.sort((a,b)=>String(a.name).localeCompare(b.name));fillTypes();fillLens();fillGrades();listGrades();$('gsave').disabled=!ready;refreshNum();listProds();listTypes();listLens();$('lsave').disabled=!ready;$('save').disabled=busy||!ready||!types.length&&!edit;$('tsave').disabled=!ready;preview();iShow();showBox();showStock();showSale()};
+const changed=()=>{custs.sort((a,b)=>String(a.name).localeCompare(b.name));fillNames();types.sort((a,b)=>String(a.name).localeCompare(b.name));lens.sort((a,b)=>String(a.name||'').localeCompare(b.name||'')||(mm(a)||0)-(mm(b)||0));grades.sort((a,b)=>String(a.name).localeCompare(b.name));fillTypes();fillLens();fillGrades();listGrades();$('gsave').disabled=!ready;refreshNum();listProds();listTypes();listLens();listCusts();$('lsave').disabled=!ready;$('save').disabled=busy||!ready||!types.length&&!edit;$('tsave').disabled=!ready;preview();iShow();showBox();showStock();showSale()};
 
 /* label form */
 const reset=()=>{edit=null;$('cut').value=wantC;$('ftitle').textContent='New label';$('save').textContent='Save and print';$('cancel').hidden=true;$('type').disabled=false;$('meters').value=$('title').value='';fillLens();fillGrades();refreshNum();preview()};
@@ -526,15 +529,25 @@ const sure=(b,t='Tap again to delete',was='Delete')=>{if(b.dataset.s)return true
 const many=async(ids,fn)=>{const done=[];await db?.fresh?.();for(let i=0;i<ids.length;i+=5)await Promise.all(ids.slice(i,i+5).map(async id=>{let v;if(db){const d=await db.doc('products/'+id).get();v=d.exists?d.data():null}else v=prods.find(x=>x.id===id);
   const n=v&&fn(bare(v));if(n){const c=db?.doc('products/'+id);if(c?.swap){if(!await c.swap(v,n))return}else await put('products',id,n);done.push({...n,id})}}));return done};
 const unhold=({held,heldAt,...x})=>x;
-const names=()=>{const h=[...new Set(prods.map(p=>p.held).filter(Boolean))].map(n=>`<option value="${esc(n)}"></option>`).join('');if(names.h!==h)$('hnames').innerHTML=names.h=h};
-let noName=0;const pick=on=>{picking=on;noName=0;say('iok','');$('htxt').textContent=on==='sell'?'Tick the boxes to sell.':'Tick the boxes to hold.';$('hsave').textContent=on==='sell'?'Sell':'Hold';picked.clear();shown=60;$('q').value='';$('hname').value='';say('hmsg','');names()};
+/* saved customers: a list to pick from, with a box to type a new one, who is then saved too */
+const SEL=[['hsel','hname'],['ssel','sname']];
+const names=()=>{for(const [a,b] of SEL){const e=$(a),t=$(b),v=t.value.trim(),hit=custs.find(c=>low(c.name)===low(v));if(hit)delete e.dataset.n;
+  const extra=v&&!hit&&!e.dataset.n,h='<option value="">Choose customer</option>'+custs.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')+(extra?`<option value="${esc(v)}">${esc(v)}</option>`:'')+'<option value="+">New customer…</option>';
+  if(e.h!==h){e.innerHTML=h;e.h=h}e.value=e.dataset.n?'+':hit?hit.name:v;e.hidden=!custs.length;t.hidden=!!custs.length&&!e.dataset.n}};
+for(const [a,b] of SEL)$(a).onchange=()=>{const e=$(a),n=e.value==='+';if(n)e.dataset.n=1;else delete e.dataset.n;$(b).value=n?'':e.value;names();if(n)$(b).focus()};
+const clearName=k=>{delete $(SEL[k][0]).dataset.n;$(SEL[k][1]).value='';names()};
+const askName=k=>{const t=$(SEL[k][1]);(t.hidden?$(SEL[k][0]):t).focus()};
+const realName=n=>custs.find(c=>low(c.name)===low(n))?.name||prods.find(p=>p.held&&low(p.held)===low(n))?.held||n;
+const addCust=async n=>{if(n&&!custs.some(c=>low(c.name)===low(n)))await put('customers','c'+Date.now().toString(36),{name:n})};
+const listCusts=()=>{$('culist').innerHTML=custs.map(c=>`<div class="item"><b>${esc(c.name)}</b><div class="acts" data-id="${esc(c.id)}"><button data-a="del" class="del">Delete</button></div></div>`).join('')||`<div class="empty">${ready?'No customers yet. Add one above.':'Loading…'}</div>`;$('cusave').disabled=!ready;names()};
+let noName=0;const pick=on=>{picking=on;noName=0;say('iok','');$('htxt').textContent=on==='sell'?'Tick the boxes to sell.':'Tick the boxes to hold.';$('hsave').textContent=on==='sell'?'Sell':'Hold';picked.clear();shown=60;$('q').value='';clearName(0);say('hmsg','')};
 $('hgo').onclick=()=>{pick('hold');say('pmsg','');listProds()};$('sellgo').onclick=()=>{pick('sell');say('pmsg','');listProds()};$('hcancel').onclick=()=>{pick('');listProds()};
 $('hall').onclick=()=>{listProds.a.forEach(p=>picked.add(p.id));listProds()};
 $('plist').onchange=e=>{if(e.target.type==='checkbox'){picked[e.target.checked?'add':'delete'](e.target.value);say('hmsg','');sumUp()}};
-$('hbar').onsubmit=async e=>{e.preventDefault();const b=$('hsave');if(b.disabled)return;let n=$('hname').value.replace(/\s+/g,' ').trim();if(!picked.size)return say('hmsg','Tick at least one box.',true);if(!n&&(picking!=='sell'||!noName)){if(picking==='sell')noName=1;say('hmsg',picking==='sell'?'Type the customer name for the invoice. No name? Press Sell again.':'Type the customer name.',true);return $('hname').focus()}
- n=n&&prods.find(p=>p.held&&low(p.held)===low(n))?.held||n;const ids=[...picked],t=Date.now();b.disabled=true;say('hmsg','Saving…');
- if(picking==='sell'){try{const d=await many(ids,v=>v.sold||v.held?null:n?{...v,held:n,sold:t}:{...v,sold:t}),miss=ids.length-d.length;pick('');listProds();sold(d,n,t,miss)}catch(x){say('hmsg',failed(x),true)}b.disabled=false;return}
- try{const d=await many(ids,v=>v.sold||v.held?null:{...v,held:n,heldAt:t}),miss=ids.length-d.length;pick('');view=d.length?'hold':'stock';listProds();
+$('hbar').onsubmit=async e=>{e.preventDefault();const b=$('hsave');if(b.disabled)return;let n=$('hname').value.replace(/\s+/g,' ').trim();if(!picked.size)return say('hmsg','Tick at least one box.',true);if(!n&&(picking!=='sell'||!noName)){if(picking==='sell')noName=1;say('hmsg',picking==='sell'?'Choose the customer for the invoice. No customer? Press Sell again.':'Choose the customer.',true);return askName(0)}
+ n=n&&realName(n);const ids=[...picked],t=Date.now();b.disabled=true;say('hmsg','Saving…');
+ if(picking==='sell'){try{if(n)await addCust(n);const d=await many(ids,v=>v.sold||v.held?null:n?{...v,held:n,sold:t}:{...v,sold:t}),miss=ids.length-d.length;pick('');listProds();sold(d,n,t,miss)}catch(x){say('hmsg',failed(x),true)}b.disabled=false;return}
+ try{await addCust(n);const d=await many(ids,v=>v.sold||v.held?null:{...v,held:n,heldAt:t}),miss=ids.length-d.length;pick('');view=d.length?'hold':'stock';listProds();
   say('pmsg',(miss?(miss===1?'1 box was':miss+' boxes were')+' already taken on another device. ':'')+(d.length?nbox(d)+', '+sumBy(d)+' on hold for '+n+'.':''),!!miss);scrollTo(0,0)}
  catch(x){say('hmsg',failed(x),true)}b.disabled=false};
 /* after a sale: straight to the invoice for it */
@@ -583,6 +596,13 @@ $('lform').onsubmit=e=>{e.preventDefault();if(!ready)return;const l={name:$('lna
 $('llist').onclick=async e=>{const b=e.target.closest('button'),l=b&&lens.find(x=>x.id===b.parentNode.dataset.id);
  if(l&&sure(b))try{await drop('lengths',l.id);say('lmsg',ltext(l)+' deleted. Saved products keep it.')}catch(x){say('lmsg',failed(x),true)}};
 
+/* customers */
+$('cuform').onsubmit=async e=>{e.preventDefault();if(!ready)return;const n=$('cuname').value.replace(/\s+/g,' ').trim();if(!n)return say('cumsg','Type the customer name.',true);
+ if(custs.some(c=>low(c.name)===low(n)))return say('cumsg',n+' is already in the list.',true);
+ try{await addCust(realName(n));say('cumsg',n+' added.');$('cuname').value=''}catch(x){say('cumsg',failed(x),true)}};
+$('culist').onclick=async e=>{const b=e.target.closest('button'),c=b&&custs.find(x=>x.id===b.parentNode.dataset.id);
+ if(c&&sure(b))try{await drop('customers',c.id);say('cumsg',c.name+' deleted. Old invoices keep the name.')}catch(x){say('cumsg',failed(x),true)}};
+
 /* grades */
 const addGrade=async n=>{if(!n)return say('gmsg','Type the grade, like A.',true);
  if(grades.some(g=>gtext(String(g.name)).toLowerCase()===gtext(n).toLowerCase()))return say('gmsg',gtext(n)+' is already in the list.',true);
@@ -630,19 +650,19 @@ let sale={},skip='';try{sale=JSON.parse(localStorage.veneerSale||'{}')||{}}catch
 const keepSale=()=>{try{localStorage.veneerSale=JSON.stringify(sale)}catch{}showSale()};
 const inSale=()=>prods.filter(p=>p.sold&&sale[p.id]===p.sold).sort((a,b)=>b.sold-a.sold);
 const unsell=({sold,...x})=>x.heldAt?x:unhold(x);
-const showSale=()=>{const a=inSale();$('sale').hidden=!a.length;$('ssum').textContent=a.length?nbox(a)+', '+sumBy(a):'';if(a.length)names();
+const showSale=()=>{const a=inSale();$('sale').hidden=!a.length;$('ssum').textContent=a.length?nbox(a)+', '+sumBy(a):'';
  $('slist').innerHTML=a.map(p=>`<div class="sl"><div><b>${p.title?'Number: <bdi>'+esc(p.title)+'</bdi>':esc(p.id)}</b><small>${bits2(p)}</small></div><span class="q2"><bdi>${esc(fmt(+p.qty||0)+' '+p.unit)}</bdi></span><button type="button" data-x="${esc(p.id)}">Remove</button></div>`).join('')};
 const sellScan=async(p,b)=>{if(p.held&&!sure(b,'On hold. Tap again','Sell'))return;b.disabled=true;const t=Date.now();
  try{const d=await many([p.id],v=>v.sold||v.held&&!p.held?null:{...v,sold:t});if(!d.length){b.disabled=false;return say('smsg','1 box was already taken on another device.',true)}
-  sale[p.id]=t;if(p.held&&!$('sname').value)$('sname').value=p.held;keepSale();skip=p.id;scanNext();say('smsg',(p.title?'Number '+p.title:p.id)+' sold. Scan the next box, or make the invoice below.')}
+  sale[p.id]=t;if(p.held&&!$('sname').value){$('sname').value=p.held;names()}keepSale();skip=p.id;scanNext();say('smsg',(p.title?'Number '+p.title:p.id)+' sold. Scan the next box, or make the invoice below.')}
  catch(x){b.disabled=false;say('smsg',failed(x),true)}};
 $('slist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.x;b.disabled=true;
  try{await many([id],v=>v.sold===sale[id]?unsell(v):null);delete sale[id];if(skip===id)skip='';keepSale();say('smsg',id+' is not sold anymore.')}catch(x){b.disabled=false;say('salemsg',failed(x),true)}};
-$('sale').onsubmit=async e=>{e.preventDefault();const b=$('smake');if(b.disabled)return;let n=$('sname').value.replace(/\s+/g,' ').trim();if(!n){say('salemsg','Type the customer name for the invoice.',true);return $('sname').focus()}
- n=prods.find(p=>p.held&&low(p.held)===low(n))?.held||n;const ids=inSale().map(p=>p.id),t=Date.now();b.disabled=true;say('salemsg','Saving…');
- try{const d=await many(ids,v=>!v.sold?null:{...(v.held&&low(v.held)!==low(n)?unhold(v):v),held:n,sold:t});endSale();sold(d,n,t,ids.length-d.length)}
+$('sale').onsubmit=async e=>{e.preventDefault();const b=$('smake');if(b.disabled)return;let n=$('sname').value.replace(/\s+/g,' ').trim();if(!n){say('salemsg','Choose the customer for the invoice.',true);return askName(1)}
+ n=realName(n);const ids=inSale().map(p=>p.id),t=Date.now();b.disabled=true;say('salemsg','Saving…');
+ try{await addCust(n);const d=await many(ids,v=>!v.sold?null:{...(v.held&&low(v.held)!==low(n)?unhold(v):v),held:n,sold:t});endSale();sold(d,n,t,ids.length-d.length)}
  catch(x){say('salemsg',failed(x),true)}b.disabled=false};
-const endSale=()=>{sale={};skip='';$('sname').value='';say('salemsg','');sid='';keepSale();showBox()};
+const endSale=()=>{sale={};skip='';clearName(1);say('salemsg','');sid='';keepSale();showBox()};
 $('sdone').onclick=()=>{const a=inSale();endSale();say('smsg',nbox(a)+', '+sumBy(a)+' marked as sold.')};
 
 const nbox=a=>fmt(a.length)+(a.length===1?' box':' boxes');
@@ -734,7 +754,7 @@ const route=()=>{const v=['label','products','stock','scan','invoice','types'].i
 addEventListener('hashchange',route);
 
 /* keep a half-typed form when the page updates */
-const hot=window.claude?.hot,F2=['meters','title','copies','tname','tcode','lname','lval','gname'];
+const hot=window.claude?.hot,F2=['meters','title','copies','tname','tcode','lname','lval','gname','cuname'];
 hot?.snapshot?.(()=>({v:Object.fromEntries(F2.map(k=>[k,$(k).value])),type:$('type').value,e:!!(edit||tedit)}));
 const restore=d=>{if(!d?.v||d.e)return;F2.forEach(k=>$(k).value=d.v[k]??'');want=d.type||want;changed()};
 hot?.ready?hot.ready(restore):restore(hot?.data);
@@ -749,7 +769,7 @@ const note=t=>{$('note').textContent=t;$('note').hidden=!t};
  const sub=(c,f)=>db.collection(c).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(!s.metadata.fromCache)got[c]=1;if(got.types&&got.products&&got.lengths&&got.grades&&!ready){ready=true;clearTimeout(timer);note('')}changed()},()=>{clearTimeout(timer);ready=false;note('The connection to your saved data was lost. Reload the page.');changed()});
  startMac();db.doc('settings/station').onSnapshot(s=>{const d=s.data()||{};station={on:!!d.on};$('via').hidden=!d.on||!!desk?.window?.print;$('via').textContent='Prints by itself on your Mac: '+String(d.printer||'').replace(/_/g,' ')},()=>{});
  db.doc('settings/company').onSnapshot(s=>{co=s.data()||{};iShow()},()=>{});
- sub('types',a=>types=a.filter(t=>t.name&&t.code));sub('products',a=>prods=a);sub('grades',a=>grades=a.filter(g=>g.name));sub('lengths',a=>lens=a.filter(l=>l.name||+l.value>0));
+ sub('customers',a=>custs=a.filter(c=>c.name));sub('types',a=>types=a.filter(t=>t.name&&t.code));sub('products',a=>prods=a);sub('grades',a=>grades=a.filter(g=>g.name));sub('lengths',a=>lens=a.filter(l=>l.name||+l.value>0));
 })();
 }</script>
 </body></html>
